@@ -1,0 +1,120 @@
+import type { PropsWithChildren } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
+import { Button } from './Button';
+import { colors, radii, spacing } from '../theme/tokens';
+export function Section({
+  title,
+  children,
+}: PropsWithChildren<{ title: string }>) {
+  return (
+    <View style={styles.section}>
+      <Text variant="section">{title}</Text>
+      {children}
+    </View>
+  );
+}
+export function Notice({ children }: PropsWithChildren) {
+  return (
+    <View style={styles.notice}>
+      <Text variant="metadata" style={{ color: colors.warning }}>
+        {children}
+      </Text>
+    </View>
+  );
+}
+export function StatePanel({
+  title,
+  message,
+  busy,
+  onRetry,
+}: {
+  title: string;
+  message?: string;
+  busy?: boolean;
+  onRetry?: () => void;
+}) {
+  return (
+    <View style={styles.state}>
+      {busy && <ActivityIndicator color={colors.accent} />}
+      <Text variant="section" accessibilityRole={busy ? 'text' : 'alert'}>
+        {title}
+      </Text>
+      {message && <Text>{message}</Text>}
+      {onRetry && (
+        <Button label="Retry" onPress={onRetry} variant="secondary" />
+      )}
+    </View>
+  );
+}
+export function ActionRow({
+  title,
+  detail,
+  onPress,
+}: {
+  title: string;
+  detail?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && { backgroundColor: colors.surface },
+      ]}
+    >
+      <View style={{ flex: 1 }}>
+        <Text variant="control">{title}</Text>
+        {detail && (
+          <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+            {detail}
+          </Text>
+        )}
+      </View>
+      <Text accessibilityElementsHidden>›</Text>
+    </Pressable>
+  );
+}
+export function Metadata({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.meta}>
+      <Text variant="metadata" style={{ color: colors.inkSecondary, flex: 1 }}>
+        {label}
+      </Text>
+      <Text variant="metadata" style={{ flex: 2 }}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+export const styles = StyleSheet.create({
+  section: {
+    gap: spacing.md,
+    paddingVertical: spacing.lg,
+    borderTopWidth: 1,
+    borderColor: colors.border,
+  },
+  notice: {
+    padding: spacing.md,
+    backgroundColor: '#FFF0DE',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.control,
+    marginVertical: spacing.sm,
+  },
+  state: { paddingVertical: spacing.xl, gap: spacing.md },
+  row: {
+    borderRadius: radii.control,
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+  },
+  meta: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.xs },
+});
