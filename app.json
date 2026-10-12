@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "FieldOps",
+    "slug": "fieldops",
+    "scheme": "fieldops",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-system-ui",
+      [
+        "expo-status-bar",
+        {
+          "style": "dark",
+          "hidden": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FieldOps to capture work-order photos.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      "./plugins/withTransparentSplashIcon",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F5F3ED",
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#F5F3ED",
+            "image": "./assets/brand/splash-mark.png"
+          },
+          "image": "./assets/brand/splash-mark.png",
+          "imageWidth": 80
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/brand/app-icon.png",
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-icon-foreground.png",
+        "backgroundColor": "#F5F3ED"
+      }
+    },
+    "backgroundColor": "#F5F3ED"
+  }
+}
