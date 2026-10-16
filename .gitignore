@@ -2,6 +2,9 @@ node_modules/
 .expo/
 dist/
 coverage/
+docs/
+licenses/
+/UI UX Principle.md
 *.tsbuildinfo
 .env*
 !.env.example

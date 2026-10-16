@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { ScreenShell } from '@/shared/layouts/ScreenShell';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
+import { colors } from '@/shared/theme/tokens';
 import { ActionRow, Notice, StatePanel } from '@/shared/ui/Operational';
 import { technicianService } from '@/services';
 import { fixtureClock } from '@/services/mock/fixtures';
@@ -65,7 +66,7 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
           <RefreshControl
             refreshing={loading}
             onRefresh={retry}
-            tintColor="#C94B16"
+            tintColor={colors.accent}
           />
         }
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
@@ -76,8 +77,10 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
               detail={`${session?.user.name} · Switch workspace`}
               onPress={() => router.push('/organizations')}
             />
-            <Text variant="title">{today ? 'Today' : 'Work Orders'}</Text>
-            <Text variant="metadata">
+            <Text variant="title" accessibilityRole="header">
+              {today ? 'Today' : 'Work orders'}
+            </Text>
+            <Text variant="metadata" style={{ color: colors.inkSecondary }}>
               {today
                 ? new Intl.DateTimeFormat('en-GB', {
                     timeZone: m.timezone,
@@ -97,14 +100,16 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <Button
                   label="All"
-                  variant={filter === null ? 'primary' : 'secondary'}
+                  variant="filter"
+                  selected={filter === null}
                   onPress={() => setFilter(null)}
                 />
                 {statuses.map((status) => (
                   <Button
                     key={status}
                     label={status}
-                    variant={filter === status ? 'primary' : 'secondary'}
+                    variant="filter"
+                    selected={filter === status}
                     onPress={() => setFilter(status)}
                   />
                 ))}
@@ -145,8 +150,24 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                   m.timezone,
                 ) !==
                   agendaGroup(item.workOrder, fixtureClock, m.timezone)) && (
-                <Text variant="section" style={{ marginVertical: 12 }}>
+                <Text
+                  variant="section"
+                  accessibilityRole="header"
+                  style={{ marginTop: 24, marginBottom: 4 }}
+                >
                   {agendaGroup(item.workOrder, fixtureClock, m.timezone)}
+                  {' · '}
+                  {
+                    records.filter(
+                      (record) =>
+                        agendaGroup(
+                          record.workOrder,
+                          fixtureClock,
+                          m.timezone,
+                        ) ===
+                        agendaGroup(item.workOrder, fixtureClock, m.timezone),
+                    ).length
+                  }
                 </Text>
               )}
             <JobRow
