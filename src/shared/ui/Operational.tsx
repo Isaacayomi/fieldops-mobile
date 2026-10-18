@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { Text } from './Text';
 import { Button } from './Button';
 import { colors, radii, spacing } from '../theme/tokens';
@@ -9,7 +10,9 @@ export function Section({
 }: PropsWithChildren<{ title: string }>) {
   return (
     <View style={styles.section}>
-      <Text variant="section">{title}</Text>
+      <Text variant="section" accessibilityRole="header">
+        {title}
+      </Text>
       {children}
     </View>
   );
@@ -73,7 +76,18 @@ export function ActionRow({
           </Text>
         )}
       </View>
-      <Text accessibilityElementsHidden>›</Text>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path
+            d="m9 5 7 7-7 7"
+            stroke={colors.inkSecondary}
+            strokeWidth={1.7}
+          />
+        </Svg>
+      </View>
     </Pressable>
   );
 }
