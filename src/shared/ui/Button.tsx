@@ -17,9 +17,10 @@ export function Button({
   selected,
   variant = 'primary',
 }: Props) {
+  const palette = colors;
   const primary = variant === 'primary';
   const activeFilter = variant === 'filter' && selected;
-  const foreground = primary || activeFilter ? colors.surface : colors.ink;
+  const foreground = primary || activeFilter ? palette.surface : palette.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,20 +37,20 @@ export function Button({
         {
           backgroundColor: primary
             ? pressed
-              ? colors.accentPressed
-              : colors.accent
+              ? palette.accentPressed
+              : palette.accent
             : activeFilter
-              ? colors.ink
+              ? palette.ink
               : pressed
-                ? colors.background
-                : colors.surface,
+                ? palette.background
+                : palette.surface,
           borderColor: primary
             ? pressed
-              ? colors.accentPressed
-              : colors.accent
+              ? palette.accentPressed
+              : palette.accent
             : activeFilter
-              ? colors.ink
-              : colors.controlBorder,
+              ? palette.ink
+              : palette.controlBorder,
           opacity: disabled ? 0.5 : 1,
         },
       ]}

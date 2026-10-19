@@ -18,6 +18,7 @@ import { executionHref, type ExecutionTask } from './navigation';
 import { StatusLabel } from './components/JobRow';
 import { dueLabel } from './agenda';
 import { useWorkspace } from '../auth/SessionProvider';
+import { colors as workOrderColors } from '@/shared/theme/tokens';
 export function JobDetailScreen({ id }: { id: string }) {
   const { data, loading, error, retry } = useJob(id);
   const { draft, scope } = useDraft(id);
@@ -49,19 +50,27 @@ export function JobDetailScreen({ id }: { id: string }) {
   const job = data.workOrder;
   return (
     <Page
-      title={job.reference}
-      subtitle={job.title}
+      title="Work order"
       back
       footer={
         <Button label="Review completion" onPress={() => open('completion')} />
       }
     >
+      <Text variant="metadata" style={{ color: workOrderColors.inkSecondary }}>
+        {job.reference}
+      </Text>
+      <Text variant="title" accessibilityRole="header">
+        {job.title}
+      </Text>
       <StatusLabel status={job.status} />
+      <Text variant="metadata" style={{ color: workOrderColors.inkSecondary }}>
+        {dueLabel(job.dueAt, m.timezone)}
+      </Text>
       <Notice>
         Mock record · lifecycle changes await approved permissions. Drafts below
         are retained in this session only.
       </Notice>
-      <Section title="Site and asset">
+      <Section title="Site & equipment">
         <Text variant="recordTitle">
           {data.site?.name ?? 'Site unavailable'}
         </Text>
@@ -70,7 +79,6 @@ export function JobDetailScreen({ id }: { id: string }) {
           label="Asset"
           value={`${data.asset?.reference ?? '—'} · ${data.asset?.name ?? 'Unavailable'}`}
         />
-        <Metadata label="Due" value={dueLabel(job.dueAt, m.timezone)} />
         <ActionRow
           title="View site details"
           onPress={() =>

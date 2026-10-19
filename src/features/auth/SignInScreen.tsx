@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { Redirect } from 'expo-router';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
@@ -8,6 +9,8 @@ import { Notice } from '@/shared/ui/Operational';
 import { demoAccount } from '@/services/mock/authFixtures';
 import { useSession } from './SessionProvider';
 import { entryDestination } from './model';
+import { AuthHeader } from './components/AuthHeader';
+import { colors, radii, spacing } from '@/shared/theme/tokens';
 export function SignInScreen() {
   const { signIn, session } = useSession();
   const [email, setEmail] = useState('');
@@ -34,37 +37,55 @@ export function SignInScreen() {
     }
   };
   return (
-    <Page title="FieldOps" subtitle="Technician mobile app">
-      <Text variant="section">Sign in</Text>
-      <Text>Access your assigned field work.</Text>
+    <Page
+      title="Sign in"
+      subtitle="Access your assigned field work."
+      header={<AuthHeader />}
+    >
+      <View style={styles.form}>
+        <Field
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          autoComplete="email"
+          editable={!busy}
+        />
+        <Field
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete="current-password"
+          editable={!busy}
+          onSubmitEditing={() => void submit()}
+        />
+        {error && (
+          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+            {error}
+          </Text>
+        )}
+        <Button label="Sign in" busy={busy} onPress={() => void submit()} />
+      </View>
       <Notice>
         Mock authentication · session lasts until sign-out or app restart.
       </Notice>
-      <Field
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        autoComplete="email"
-        editable={!busy}
-      />
-      <Field
-        label="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete="current-password"
-        editable={!busy}
-        onSubmitEditing={() => void submit()}
-      />
-      {error && <Text accessibilityRole="alert">{error}</Text>}
-      <Button label="Sign in" busy={busy} onPress={() => void submit()} />
-      <Text variant="metadata">
+      <Text variant="metadata" style={{ color: colors.inkSecondary }}>
         Demo account: {demoAccount.email}
         {'\n'}Password: {demoAccount.password}
       </Text>
     </Page>
   );
 }
+const styles = StyleSheet.create({
+  form: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.container,
+    padding: spacing.lg,
+    gap: spacing.lg,
+  },
+});

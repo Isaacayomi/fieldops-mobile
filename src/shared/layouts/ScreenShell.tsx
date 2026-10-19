@@ -11,15 +11,16 @@ type Props = PropsWithChildren<{
 export function ScreenShell({
   children,
   tabScreen = false,
-  backgroundColor = colors.background,
+  backgroundColor,
   manageAppearance = true,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const surface = backgroundColor ?? colors.background;
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor,
+        backgroundColor: surface,
         paddingTop: insets.top + spacing.md,
         paddingLeft: insets.left + spacing.lg,
         paddingRight: insets.right + spacing.lg,
@@ -28,7 +29,7 @@ export function ScreenShell({
       }}
     >
       {manageAppearance && (
-        <FocusedScreenAppearance backgroundColor={backgroundColor} />
+        <FocusedScreenAppearance backgroundColor={surface} />
       )}
       {children}
     </View>

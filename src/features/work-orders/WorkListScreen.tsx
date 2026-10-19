@@ -5,8 +5,8 @@ import { router } from 'expo-router';
 import { ScreenShell } from '@/shared/layouts/ScreenShell';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
-import { colors } from '@/shared/theme/tokens';
-import { ActionRow, Notice, StatePanel } from '@/shared/ui/Operational';
+import { colors, radii } from '@/shared/theme/tokens';
+import { ActionRow, StatePanel } from '@/shared/ui/Operational';
 import { technicianService } from '@/services';
 import { fixtureClock } from '@/services/mock/fixtures';
 import { useResource } from '@/shared/hooks/useResource';
@@ -72,11 +72,19 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
         ListHeaderComponent={
           <View style={{ gap: 12, paddingBottom: 16 }}>
-            <ActionRow
-              title={m.organizationName}
-              detail={`${session?.user.name} · Switch workspace`}
-              onPress={() => router.push('/organizations')}
-            />
+            <View
+              style={{
+                backgroundColor: colors.tint,
+                borderRadius: radii.container,
+                paddingHorizontal: 12,
+              }}
+            >
+              <ActionRow
+                title={m.organizationName}
+                detail={`${session?.user.name} · Switch workspace`}
+                onPress={() => router.push('/organizations')}
+              />
+            </View>
             <Text variant="title" accessibilityRole="header">
               {today ? 'Today' : 'Work orders'}
             </Text>
@@ -92,10 +100,9 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                 : 'Assigned to you'}
             </Text>
             <ConnectionBanner />
-            <Notice>
-              Mock workspace · sample date 11 Oct 2026. No server
-              synchronization.
-            </Notice>
+            <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+              Demo workspace · sample date 11 Oct 2026 · no server sync
+            </Text>
             {!today && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <Button

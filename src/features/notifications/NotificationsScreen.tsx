@@ -13,7 +13,7 @@ import { ScreenShell } from '@/shared/layouts/ScreenShell';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
 import { ActionRow, Notice, StatePanel } from '@/shared/ui/Operational';
-import { colors, spacing } from '@/shared/theme/tokens';
+import { colors, radii, spacing } from '@/shared/theme/tokens';
 import type { NotificationFilter } from './model';
 export function NotificationsScreen() {
   const scope = useWorkspaceScope();
@@ -131,9 +131,12 @@ export function NotificationsScreen() {
         renderItem={({ item }) => (
           <View
             style={{
-              borderTopWidth: 1,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderRadius: radii.container,
               borderColor: colors.border,
-              paddingVertical: spacing.md,
+              padding: spacing.lg,
+              marginBottom: spacing.md,
               gap: spacing.sm,
             }}
           >

@@ -2,22 +2,30 @@ import { Pressable, View, StyleSheet } from 'react-native';
 import { Text } from '@/shared/ui/Text';
 import { colors, radii, spacing } from '@/shared/theme/tokens';
 import type { WorkOrder } from '../model';
+import { RecordIcon } from './RecordIcon';
+
 export function StatusLabel({ status }: { status: string }) {
+  const active = ['Accepted', 'En route', 'On site'].includes(status);
   const tone =
     status === 'Customer confirmed'
       ? colors.success
-      : ['Accepted', 'En route', 'On site'].includes(status)
+      : active
         ? colors.active
         : colors.inkSecondary;
   return (
-    <View style={styles.badge}>
-      <View style={[styles.marker, { backgroundColor: tone }]} />
+    <View
+      style={[
+        styles.badge,
+        { backgroundColor: active ? colors.tint : colors.pressed },
+      ]}
+    >
       <Text variant="metadata" style={{ color: tone, flexShrink: 1 }}>
         {status}
       </Text>
     </View>
   );
 }
+
 export function JobRow({
   job,
   site,
@@ -38,7 +46,7 @@ export function JobRow({
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        pressed && { backgroundColor: colors.surface },
+        pressed && { backgroundColor: colors.pressed },
       ]}
     >
       <View style={styles.top}>
@@ -47,23 +55,39 @@ export function JobRow({
         </Text>
         <StatusLabel status={job.status} />
       </View>
-      <Text variant="recordTitle">{job.title}</Text>
-      <Text variant="metadata" style={{ color: colors.inkSecondary }}>
-        {site} · {asset}
-      </Text>
-      <Text variant="metadata" style={styles.due}>
-        {due}
-      </Text>
+      <View style={styles.contextRow}>
+        <Text variant="recordTitle" style={{ flex: 1 }}>
+          {job.title}
+        </Text>
+        <RecordIcon name="chevron" />
+      </View>
+      <View style={styles.contextRow}>
+        <RecordIcon name="site" />
+        <Text variant="metadata" style={styles.context}>
+          {site} · {asset}
+        </Text>
+      </View>
+      <View style={styles.contextRow}>
+        <RecordIcon name="calendar" />
+        <Text
+          variant="metadata"
+          style={[styles.context, { fontVariant: ['tabular-nums'] }]}
+        >
+          {due}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 const styles = StyleSheet.create({
   row: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xs,
-    gap: spacing.xs,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.container,
+    backgroundColor: colors.surface,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    gap: spacing.sm,
   },
   top: {
     flexDirection: 'row',
@@ -74,13 +98,12 @@ const styles = StyleSheet.create({
   },
   badge: {
     borderRadius: radii.label,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     flexShrink: 1,
     alignSelf: 'flex-start',
   },
-  marker: { width: 6, height: 6, borderRadius: radii.label },
   reference: { color: colors.inkSecondary, fontVariant: ['tabular-nums'] },
-  due: { marginTop: spacing.xs, fontVariant: ['tabular-nums'] },
+  context: { color: colors.inkSecondary, flex: 1 },
+  contextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

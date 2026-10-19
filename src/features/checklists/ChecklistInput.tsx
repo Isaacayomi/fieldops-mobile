@@ -29,6 +29,7 @@ export function ChecklistInput({
             <Button
               key={String(value)}
               label={value ? 'Yes' : 'No'}
+              selected={response?.type === 'yesNo' && response.value === value}
               variant={
                 response?.type === 'yesNo' && response.value === value
                   ? 'primary'

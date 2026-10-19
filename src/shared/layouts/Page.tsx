@@ -13,6 +13,7 @@ export function Page({
   footer,
   tabScreen = false,
   backgroundColor,
+  header,
   children,
 }: {
   title: string;
@@ -21,6 +22,7 @@ export function Page({
   footer?: ReactNode;
   tabScreen?: boolean;
   backgroundColor?: string;
+  header?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -55,6 +57,7 @@ export function Page({
               />
             </View>
           )}
+          {header}
           <Text variant="title" accessibilityRole="header">
             {title}
           </Text>

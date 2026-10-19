@@ -3,8 +3,10 @@ import { router } from 'expo-router';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
-import { ActionRow, Notice } from '@/shared/ui/Operational';
+import { ActionRow, Notice, Section } from '@/shared/ui/Operational';
 import { useSession } from './SessionProvider';
+import { AuthHeader } from './components/AuthHeader';
+import { colors } from '@/shared/theme/tokens';
 export function OrganizationScreen() {
   const { session, selectOrganization, signOut } = useSession();
   const [busy, setBusy] = useState(false);
@@ -23,23 +25,37 @@ export function OrganizationScreen() {
     }
   };
   return (
-    <Page title="Select workspace" subtitle={session?.user.name ?? ''}>
+    <Page
+      title="Select workspace"
+      subtitle={session?.user.name ?? ''}
+      header={<AuthHeader />}
+    >
       <Notice>
         Mock memberships · choose an organization to view assigned work.
       </Notice>
-      {session?.memberships.length === 0 && (
-        <Text>No workspace memberships. Contact your organization owner.</Text>
+      <Section title="Your workspaces">
+        {session?.memberships.length === 0 && (
+          <Text>
+            No workspace memberships. Contact your organization owner.
+          </Text>
+        )}
+        {session?.memberships.map((m) => (
+          <ActionRow
+            key={m.organizationId}
+            title={m.organizationName}
+            detail={`${m.role}${session.activeOrganizationId === m.organizationId ? ' · Active' : ''}`}
+            disabled={busy}
+            selected={session.activeOrganizationId === m.organizationId}
+            onPress={() => void select(m.organizationId)}
+          />
+        ))}
+      </Section>
+      {busy && <Text accessibilityLiveRegion="polite">Opening workspace…</Text>}
+      {error && (
+        <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+          {error}
+        </Text>
       )}
-      {session?.memberships.map((m) => (
-        <ActionRow
-          key={m.organizationId}
-          title={m.organizationName}
-          detail={`${m.role}${session.activeOrganizationId === m.organizationId ? ' · Active' : ''}`}
-          onPress={() => void select(m.organizationId)}
-        />
-      ))}
-      {busy && <Text>Opening workspace…</Text>}
-      {error && <Text accessibilityRole="alert">{error}</Text>}
       <Button
         label="Sign out"
         variant="secondary"

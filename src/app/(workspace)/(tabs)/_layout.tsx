@@ -10,7 +10,7 @@ export default function TabLayout() {
       safeAreaInsets={insets}
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.active,
         tabBarInactiveTintColor: colors.inkSecondary,
         tabBarLabelPosition: 'below-icon',
         tabBarStyle: {

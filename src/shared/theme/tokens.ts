@@ -1,17 +1,19 @@
 export const colors = {
-  background: '#F5F3ED',
+  background: '#F8F7FC',
   surface: '#FFFFFF',
-  ink: '#20272B',
-  inkSecondary: '#56616A',
-  border: '#CDD2D4',
-  controlBorder: '#78838A',
-  accent: '#C94B16',
-  accentPressed: '#A83C10',
-  active: '#245B82',
+  ink: '#202330',
+  inkSecondary: '#606079',
+  border: '#DDDCE8',
+  controlBorder: '#858397',
+  accent: '#262B36',
+  accentPressed: '#151922',
+  active: '#5434B5',
   success: '#216447',
   warning: '#855600',
   danger: '#A52E36',
-  focus: '#245B82',
+  focus: '#5434B5',
+  tint: '#EFEBFA',
+  pressed: '#F0EDF8',
 } as const;
 export const spacing = {
   xs: 4,
@@ -22,16 +24,16 @@ export const spacing = {
   xxl: 32,
 } as const;
 export const radii = {
-  control: 8,
+  control: 12,
   container: 12,
   overlay: 12,
   label: 4,
 } as const;
 export const typography = {
-  title: { fontFamily: 'PlexCondensedSemiBold', fontSize: 24, lineHeight: 30 },
+  title: { fontFamily: 'PlexSemiBold', fontSize: 24, lineHeight: 30 },
   section: {
-    fontFamily: 'PlexCondensedSemiBold',
-    fontSize: 20,
+    fontFamily: 'PlexSemiBold',
+    fontSize: 18,
     lineHeight: 26,
   },
   recordTitle: { fontFamily: 'PlexSemiBold', fontSize: 17, lineHeight: 24 },

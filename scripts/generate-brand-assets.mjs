@@ -22,6 +22,6 @@ function canvas(markWidth, background) {
 // 4x raster for the 56-unit in-app mark; native splash is transparent/high-resolution.
 await png('fieldops-mark.png', svg, 224);
 await png('splash-mark.png', svg, 444);
-await png('app-icon.png', canvas(480, '#F5F3ED'), 1024);
+await png('app-icon.png', canvas(480, '#F8F7FC'), 1024);
 // Keep artwork well inside Android's adaptive-icon safe zone; OS supplies the mask.
 await png('adaptive-icon-foreground.png', canvas(400), 1024);

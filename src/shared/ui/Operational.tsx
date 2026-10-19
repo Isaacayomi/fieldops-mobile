@@ -20,7 +20,12 @@ export function Section({
 export function Notice({ children }: PropsWithChildren) {
   return (
     <View style={styles.notice}>
-      <Text variant="metadata" style={{ color: colors.warning }}>
+      <Text
+        variant="metadata"
+        style={{
+          color: colors.inkSecondary,
+        }}
+      >
         {children}
       </Text>
     </View>
@@ -54,18 +59,31 @@ export function ActionRow({
   title,
   detail,
   onPress,
+  disabled = false,
+  selected,
 }: {
   title: string;
   detail?: string;
   onPress: () => void;
+  disabled?: boolean;
+  selected?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{
+        disabled,
+        ...(selected === undefined ? {} : { selected }),
+      }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        pressed && { backgroundColor: colors.surface },
+        selected && { backgroundColor: colors.tint },
+        disabled && { opacity: 0.5 },
+        pressed && {
+          backgroundColor: colors.pressed,
+        },
       ]}
     >
       <View style={{ flex: 1 }}>
@@ -106,17 +124,16 @@ export function Metadata({ label, value }: { label: string; value: string }) {
 export const styles = StyleSheet.create({
   section: {
     gap: spacing.md,
-    paddingVertical: spacing.lg,
-    borderTopWidth: 1,
+    padding: spacing.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderRadius: radii.container,
     borderColor: colors.border,
   },
   notice: {
     padding: spacing.md,
-    backgroundColor: '#FFF0DE',
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.tint,
     borderRadius: radii.control,
-    marginVertical: spacing.sm,
   },
   state: { paddingVertical: spacing.xl, gap: spacing.md },
   row: {
@@ -126,7 +143,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 0,
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
