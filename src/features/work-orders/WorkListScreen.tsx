@@ -88,21 +88,18 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
             <Text variant="title" accessibilityRole="header">
               {today ? 'Today' : 'Work orders'}
             </Text>
-            <Text variant="metadata" style={{ color: colors.inkSecondary }}>
-              {today
-                ? new Intl.DateTimeFormat('en-GB', {
-                    timeZone: m.timezone,
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  }).format(new Date(fixtureClock))
-                : 'Assigned to you'}
-            </Text>
+            {today && (
+              <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                {new Intl.DateTimeFormat('en-GB', {
+                  timeZone: m.timezone,
+                  weekday: 'short',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                }).format(new Date(fixtureClock))}
+              </Text>
+            )}
             <ConnectionBanner />
-            <Text variant="metadata" style={{ color: colors.inkSecondary }}>
-              Demo workspace · sample date 11 Oct 2026 · no server sync
-            </Text>
             {!today && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <Button
