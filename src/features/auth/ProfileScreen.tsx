@@ -53,7 +53,6 @@ export function ProfileScreen() {
         {(session?.memberships.length ?? 0) > 1 && (
           <ActionRow
             title="Switch workspace"
-            detail="Choose from your mock memberships"
             onPress={() => router.push('/organizations')}
           />
         )}
@@ -61,12 +60,10 @@ export function ProfileScreen() {
       <Section title="Account">
         <ActionRow
           title="Settings"
-          detail="Preferences, workspace and sign-out"
           onPress={() => router.push('/settings')}
         />
         <ActionRow
           title="Offline / sync status"
-          detail="Session drafts and simulated queue"
           onPress={() => router.push('/sync-status')}
         />
       </Section>
