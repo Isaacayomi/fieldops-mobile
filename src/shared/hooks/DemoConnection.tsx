@@ -30,8 +30,8 @@ export function ConnectionBanner() {
     <View style={{ gap: spacing.sm }}>
       <Notice>
         {mode === 'offline'
-          ? 'Offline preview · showing available session data. Durable offline saving is not connected.'
-          : 'Service error preview · requests fail until reset in Offline / sync status.'}
+          ? 'Offline preview'
+          : 'Service error preview'}
       </Notice>
       {!['/sync-status', '/sign-in', '/organizations', '/'].includes(
         pathname,
