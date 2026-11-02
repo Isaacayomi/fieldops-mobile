@@ -66,10 +66,6 @@ export function JobDetailScreen({ id }: { id: string }) {
       <Text variant="metadata" style={{ color: workOrderColors.inkSecondary }}>
         {dueLabel(job.dueAt, m.timezone)}
       </Text>
-      <Notice>
-        Mock record · lifecycle changes await approved permissions. Drafts below
-        are retained in this session only.
-      </Notice>
       <Section title="Site & equipment">
         <Text variant="recordTitle">
           {data.site?.name ?? 'Site unavailable'}
@@ -140,21 +136,6 @@ export function JobDetailScreen({ id }: { id: string }) {
           }}
         />
         {message && <Text accessibilityLiveRegion="polite">{message}</Text>}
-      </Section>
-      <Section title="Lifecycle">
-        <Text>
-          Draft → Assigned → Accepted → En route → On site → Work completed →
-          Customer confirmed → Closed
-        </Text>
-        <Text variant="metadata">
-          No transition is submitted in this demonstration.
-        </Text>
-      </Section>
-      <Section title="Activity">
-        <Text variant="metadata">
-          No server audit history is connected. Session drafts are not audit
-          events.
-        </Text>
       </Section>
     </Page>
   );
