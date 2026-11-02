@@ -27,10 +27,6 @@ export function EvidenceScreen({ id }: { id: string }) {
     );
   return (
     <Page title={data.workOrder.reference} subtitle="Evidence" back>
-      <Notice>
-        Photos remain in temporary camera storage and this mock session. Uploads
-        and durable offline retention are not connected.
-      </Notice>
       {capture ? (
         <>
           <Text variant="section">{context} photo</Text>
@@ -55,9 +51,6 @@ export function EvidenceScreen({ id }: { id: string }) {
             ))}
           </View>
           <Section title={`${context} photos`}>
-            <Text variant="metadata">
-              No mandatory photo count is configured.
-            </Text>
             {draft.evidence
               .filter((e) => e.context === context)
               .map((e) => (
@@ -76,7 +69,6 @@ export function EvidenceScreen({ id }: { id: string }) {
                     }}
                     accessibilityLabel={`${e.context} evidence`}
                   />
-                  <Text variant="metadata">Session photo · not uploaded</Text>
                 </Pressable>
               ))}
             {!draft.evidence.some((e) => e.context === context) && (
