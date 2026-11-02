@@ -55,22 +55,18 @@ export function CompletionScreen({ id }: { id: string }) {
           title="Checklist"
           detail={
             data.checklist
-              ? `${required.length - missing.length} / ${required.length} sample required responses valid`
-              : 'Checklist definition unavailable'
+              ? `${required.length - missing.length} of ${required.length} completed`
+              : 'Checklist unavailable'
           }
           onPress={() => open('checklist')}
         />
         <ActionRow
           title="Evidence"
-          detail={`${draft.evidence.length} session photos · required policy not configured`}
+          detail={`${draft.evidence.length} photos`}
           onPress={() => open('evidence')}
         />
-        <Text>Notes: {draft.notes || 'No session note'}</Text>
+        <Text>Notes: {draft.notes || 'None'}</Text>
       </Section>
-      <Notice>
-        Completion is unavailable until permissions, evidence requirements and
-        signature timing are approved. No server status will change.
-      </Notice>
       <Button label="Mark work completed" disabled onPress={() => {}} />
       <Section title="Customer acknowledgement">
         {signing ? (
@@ -85,30 +81,22 @@ export function CompletionScreen({ id }: { id: string }) {
           <>
             <Text>
               {draft.signature.length
-                ? 'Signature retained in this mock session only.'
-                : 'No customer signature captured.'}
+                ? 'Signature captured'
+                : 'No customer signature captured'}
             </Text>
             <Button
-              label="Preview signature capture"
+              label="Capture signature"
               variant="secondary"
               onPress={() => setSigning(true)}
             />
           </>
         )}
-        <Text variant="metadata">
-          Signature capture, work completion, and customer confirmation are
-          separate actions.
-        </Text>
         <Button
           label="Confirm customer acknowledgement"
           disabled
           onPress={() => {}}
         />
       </Section>
-      <Text variant="metadata">
-        The job is not automatically closed. No signature omission or waiver is
-        offered.
-      </Text>
     </Page>
   );
 }
