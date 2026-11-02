@@ -40,7 +40,6 @@ export function SiteDetailsScreen({ id }: { id: string }) {
       )}
       {data && (
         <>
-          <Notice>Fictional site information · no backend connection.</Notice>
           <Section title="Location">
             <Metadata label="Site" value={data.site.name} />
             <Metadata
@@ -71,7 +70,6 @@ export function SiteDetailsScreen({ id }: { id: string }) {
                 <ActionRow
                   key={asset.id}
                   title={`${asset.reference} · ${asset.name}`}
-                  detail="View equipment and service history"
                   onPress={() =>
                     router.push({
                       pathname: '/assets/[id]',

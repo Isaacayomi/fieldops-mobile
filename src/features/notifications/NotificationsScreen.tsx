@@ -77,17 +77,12 @@ export function NotificationsScreen() {
             <Text variant="title" accessibilityRole="header">
               Notifications
             </Text>
-            <Text variant="metadata">
-              Assignments and updates ·{' '}
-              {data
-                ? `${data.items.filter((n) => !n.read).length} unread`
-                : 'Unread count unavailable'}
-            </Text>
+            {data && (
+              <Text variant="metadata">
+                {data.items.filter((n) => !n.read).length} unread
+              </Text>
+            )}
             <ConnectionBanner />
-            <Notice>
-              Sample alerts only. Read states last for this session; push
-              delivery is not connected.
-            </Notice>
             <View
               style={{
                 flexDirection: 'row',

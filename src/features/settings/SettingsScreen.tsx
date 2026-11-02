@@ -67,10 +67,6 @@ export function SettingsScreen() {
   return (
     <Page title="Settings" back>
       <Section title="Account preferences">
-        <Notice>
-          Session-only mock preferences. Push delivery, OS notification
-          permissions and backend account settings are not connected.
-        </Notice>
         <Text variant="control">Default notification view</Text>
         {loading && <StatePanel title="Loading preferences…" busy />}
         {error && (
@@ -103,27 +99,18 @@ export function SettingsScreen() {
       </Section>
       <Section title="Workspace">
         <Metadata label="Active" value={member.organizationName} />
-        {(session?.memberships.length ?? 0) > 1 ? (
+        {(session?.memberships.length ?? 0) > 1 && (
           <ActionRow
             title="Switch workspace"
-            detail="Available memberships only; no organization administration"
             onPress={() => router.push('/organizations')}
           />
-        ) : (
-          <Text variant="metadata">
-            No other workspace memberships are available.
-          </Text>
         )}
         <ActionRow
           title="Offline / sync status"
-          detail="Inspect drafts and preview connection states"
           onPress={() => router.push('/sync-status')}
         />
       </Section>
       <Section title="Session">
-        <Text variant="metadata">
-          Mock authentication. Sign-in is required again after an app restart.
-        </Text>
         <Button
           label="Sign out"
           variant="secondary"

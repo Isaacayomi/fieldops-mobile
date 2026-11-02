@@ -25,25 +25,17 @@ export function SyncStatusScreen() {
   } = useSyncStatus();
   return (
     <Page title="Offline / sync status" back>
-      <Notice>
-        Preview only. No backend, durable outbox, file upload or automatic
-        connectivity detection is connected.
-      </Notice>
       <Section title="Connection preview">
         <Metadata
           label="Read availability"
           value={
             mode === 'normal'
-              ? 'Normal mock reads'
+              ? 'Normal reads'
               : mode === 'offline'
                 ? 'Offline preview'
                 : 'Service failure preview'
           }
         />
-        <Text variant="metadata">
-          These controls simulate availability; they do not report the phone’s
-          network connection.
-        </Text>
         {(['normal', 'offline', 'error'] as const).map((value) => (
           <Button
             key={value}
@@ -67,10 +59,6 @@ export function SyncStatusScreen() {
         />
       )}
       <Section title="Actual session drafts">
-        <Text variant="metadata">
-          Held in memory only, not queued for upload. App restart or sign-out
-          clears these drafts; camera files are temporary.
-        </Text>
         {drafts.length ? (
           drafts.map(({ workOrderId, job, summary }) => (
             <ActionRow
@@ -94,10 +82,6 @@ export function SyncStatusScreen() {
       </Section>
       {data && (
         <Section title="Simulated pending operations">
-          <Text variant="metadata">
-            Sample records below are separate from your drafts. A demo retry
-            only removes its sample record; it never changes a work order.
-          </Text>
           {!data.operations.length && (
             <StatePanel
               title="No simulated pending operations"

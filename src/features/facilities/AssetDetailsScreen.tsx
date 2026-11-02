@@ -46,10 +46,6 @@ export function AssetDetailsScreen({ id }: { id: string }) {
       )}
       {data && (
         <>
-          <Notice>
-            Fictional equipment and service records. This is not a complete
-            server service history.
-          </Notice>
           <Section title="Identification">
             <Metadata label="Equipment" value={data.asset.name} />
             <Metadata label="Asset tag" value={data.asset.reference} />
@@ -86,9 +82,6 @@ export function AssetDetailsScreen({ id }: { id: string }) {
             )}
           </Section>
           <Section title="Service history">
-            <Text variant="metadata">
-              Sample records for this technician in the active workspace.
-            </Text>
             {data.serviceHistory.length ? (
               data.serviceHistory.map((record) => (
                 <Section
