@@ -84,15 +84,11 @@ export function ChecklistScreen({ id }: { id: string }) {
       <Text>
         {answered} / {items.length} answered
       </Text>
-      <Notice>
-        Draft only · saving does not complete the job. Unsaved edits are
-        discarded only with confirmation.
-      </Notice>
       {!items.length && <StatePanel title="No checklist attached" />}
       {items.map((item, index) => (
         <Section
           key={item.id}
-          title={`${index + 1}. ${item.type === 'numeric' ? 'Reading' : item.type === 'yesNo' ? 'Inspection' : 'Observation'}`}
+          title={`Item ${index + 1}`}
         >
           <ChecklistInput
             item={item}
