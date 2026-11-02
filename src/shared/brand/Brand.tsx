@@ -18,7 +18,7 @@ export function Brand({
     <View
       style={styles.brand}
       accessible
-      accessibilityLabel="FieldOps. Field operations, simplified."
+      accessibilityLabel="FieldOps"
     >
       {asset && (
         <Image
@@ -31,7 +31,6 @@ export function Brand({
       <Text variant="title" style={styles.wordmark}>
         FieldOps
       </Text>
-      <Text style={styles.tagline}>Field operations, simplified.</Text>
     </View>
   );
 }
@@ -43,5 +42,4 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 40,
   },
-  tagline: { color: colors.ink, textAlign: 'center' },
 });
