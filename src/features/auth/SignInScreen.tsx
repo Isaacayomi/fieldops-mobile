@@ -39,7 +39,6 @@ export function SignInScreen() {
   return (
     <Page
       title="Sign in"
-      subtitle="Access your assigned field work."
       header={<AuthHeader />}
     >
       <View style={styles.form}>
@@ -69,13 +68,14 @@ export function SignInScreen() {
         )}
         <Button label="Sign in" busy={busy} onPress={() => void submit()} />
       </View>
-      <Notice>
-        Mock authentication · session lasts until sign-out or app restart.
-      </Notice>
-      <Text variant="metadata" style={{ color: colors.inkSecondary }}>
-        Demo account: {demoAccount.email}
-        {'\n'}Password: {demoAccount.password}
-      </Text>
+      <Button
+        label="Demo technician account"
+        variant="secondary"
+        onPress={() => {
+          setEmail(demoAccount.email);
+          setPassword(demoAccount.password);
+        }}
+      />
     </Page>
   );
 }

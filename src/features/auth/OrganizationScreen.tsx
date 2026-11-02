@@ -30,9 +30,6 @@ export function OrganizationScreen() {
       subtitle={session?.user.name ?? ''}
       header={<AuthHeader />}
     >
-      <Notice>
-        Mock memberships · choose an organization to view assigned work.
-      </Notice>
       <Section title="Your workspaces">
         {session?.memberships.length === 0 && (
           <Text>
