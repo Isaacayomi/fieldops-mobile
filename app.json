@@ -26,6 +26,13 @@
           "barcodeScannerEnabled": false
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow FieldOps to access your location to show road routes and navigation to work sites.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
       "./plugins/withTransparentSplashIcon",
       [
         "expo-splash-screen",

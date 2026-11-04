@@ -17,11 +17,11 @@ async function png(name, source, width) {
 }
 function canvas(markWidth, background) {
   const markHeight = (markWidth * 45) / 37;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${background ? `<rect width="1024" height="1024" fill="${background}"/>` : ''}<g fill="#C94B16" transform="translate(${(1024 - markWidth) / 2} ${(1024 - markHeight) / 2}) scale(${markWidth / 37})">${shapes}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${background ? `<rect width="1024" height="1024" fill="${background}"/>` : ''}<g transform="translate(${(1024 - markWidth) / 2} ${(1024 - markHeight) / 2}) scale(${markWidth / 37})">${shapes}</g></svg>`;
 }
 // 4x raster for the 56-unit in-app mark; native splash is transparent/high-resolution.
 await png('fieldops-mark.png', svg, 224);
 await png('splash-mark.png', svg, 444);
-await png('app-icon.png', canvas(480, '#F8F7FC'), 1024);
+await png('app-icon.png', canvas(480, '#F8F9FA'), 1024);
 // Keep artwork well inside Android's adaptive-icon safe zone; OS supplies the mask.
 await png('adaptive-icon-foreground.png', canvas(400), 1024);
