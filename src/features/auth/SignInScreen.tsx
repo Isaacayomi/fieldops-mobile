@@ -5,19 +5,21 @@ import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Field } from '@/shared/ui/Field';
 import { Button } from '@/shared/ui/Button';
-import { Notice } from '@/shared/ui/Operational';
 import { demoAccount } from '@/services/mock/authFixtures';
 import { useSession } from './SessionProvider';
 import { entryDestination } from './model';
 import { AuthHeader } from './components/AuthHeader';
-import { colors, radii, spacing } from '@/shared/theme/tokens';
+import { colors, spacing } from '@/shared/theme/tokens';
+
 export function SignInScreen() {
   const { signIn, session } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
   if (session) return <Redirect href={entryDestination(session)} />;
+
   const submit = async () => {
     if (busy) return;
     if (!email.trim() || !password) {
@@ -36,14 +38,13 @@ export function SignInScreen() {
       setBusy(false);
     }
   };
+
   return (
-    <Page
-      title="Sign in"
-      header={<AuthHeader />}
-    >
+    <Page title="Sign in" header={<AuthHeader />}>
+      {/* Credential form — no card wrapping, fields sit directly on the surface */}
       <View style={styles.form}>
         <Field
-          label="Email"
+          label="Email address"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -61,15 +62,29 @@ export function SignInScreen() {
           editable={!busy}
           onSubmitEditing={() => void submit()}
         />
-        {error && (
-          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+        {error ? (
+          <Text
+            accessibilityRole="alert"
+            variant="metadata"
+            style={{ color: colors.danger }}
+          >
             {error}
           </Text>
-        )}
+        ) : null}
         <Button label="Sign in" busy={busy} onPress={() => void submit()} />
       </View>
+
+      {/* Divider */}
+      <View style={styles.divider}>
+        <View style={styles.dividerLine} />
+        <Text variant="label" style={styles.dividerText}>
+          OR
+        </Text>
+        <View style={styles.dividerLine} />
+      </View>
+
       <Button
-        label="Demo technician account"
+        label="Use demo technician account"
         variant="secondary"
         onPress={() => {
           setEmail(demoAccount.email);
@@ -79,13 +94,24 @@ export function SignInScreen() {
     </Page>
   );
 }
+
 const styles = StyleSheet.create({
   form: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.container,
-    padding: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.md,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginVertical: spacing.xs,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    color: colors.inkMuted,
+    letterSpacing: 1,
   },
 });
