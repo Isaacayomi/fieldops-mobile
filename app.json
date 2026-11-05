@@ -30,10 +30,10 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F8F7FC",
+          "backgroundColor": "#FAF8F5",
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#F8F7FC",
+            "backgroundColor": "#FAF8F5",
             "image": "./assets/brand/splash-mark.png"
           },
           "image": "./assets/brand/splash-mark.png",
@@ -48,9 +48,9 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive-icon-foreground.png",
-        "backgroundColor": "#F8F7FC"
+        "backgroundColor": "#FAF8F5"
       }
     },
-    "backgroundColor": "#F8F7FC"
+    "backgroundColor": "#FAF8F5"
   }
 }
