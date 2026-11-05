@@ -1,12 +1,11 @@
-import { ConnectionBanner } from '@/shared/hooks/DemoConnection';
 import { useCallback, useState } from 'react';
-import { FlatList, View, RefreshControl } from 'react-native';
+import { FlatList, View, RefreshControl, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenShell } from '@/shared/layouts/ScreenShell';
 import { Text } from '@/shared/ui/Text';
-import { Button } from '@/shared/ui/Button';
-import { colors, radii } from '@/shared/theme/tokens';
-import { ActionRow, StatePanel } from '@/shared/ui/Operational';
+import { colors, spacing } from '@/shared/theme/tokens';
+import { StatePanel } from '@/shared/ui/Operational';
+import { ConnectionBanner } from '@/shared/hooks/DemoConnection';
 import { technicianService } from '@/services';
 import { fixtureClock } from '@/services/mock/fixtures';
 import { useResource } from '@/shared/hooks/useResource';
@@ -14,6 +13,7 @@ import { useWorkspace, useSession } from '../auth/SessionProvider';
 import { JobRow } from './components/JobRow';
 import { agendaGroup, dueLabel } from './agenda';
 import type { LifecycleStatus } from './model';
+
 export function WorkListScreen({ today = false }: { today?: boolean }) {
   const m = useWorkspace();
   const { session } = useSession();
@@ -43,6 +43,7 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
       );
     }, [m.organizationId, m.technicianId]),
   );
+
   const records = (data ?? [])
     .filter(
       (s) =>
@@ -52,7 +53,9 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
     .sort((a, b) =>
       (a.workOrder.dueAt ?? '9999').localeCompare(b.workOrder.dueAt ?? '9999'),
     );
+
   const statuses = [...new Set((data ?? []).map((s) => s.workOrder.status))];
+
   return (
     <ScreenShell tabScreen>
       <FlatList
@@ -69,56 +72,95 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
             tintColor={colors.accent}
           />
         }
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}
         ListHeaderComponent={
-          <View style={{ gap: 12, paddingBottom: 16 }}>
-            <View
-              style={{
-                backgroundColor: colors.tint,
-                borderRadius: radii.container,
-                paddingHorizontal: 12,
-              }}
-            >
-              <ActionRow
-                title={m.organizationName}
-                detail={`${session?.user.name} · Switch workspace`}
-                onPress={() => router.push('/organizations')}
-              />
+          <View style={styles.header}>
+            {/* Compact workspace context */}
+            <View style={styles.workspaceRow}>
+              <View style={styles.orgMonogram}>
+                <Text variant="label" style={{ color: colors.accent }}>
+                  {m.organizationName
+                    .split(' ')
+                    .map((n) => n[0])
+                    .slice(0, 2)
+                    .join('')}
+                </Text>
+              </View>
+              <Text variant="metadata" style={styles.orgName} numberOfLines={1}>
+                {m.organizationName}
+              </Text>
+              <Text variant="label" style={styles.userName}>
+                {session?.user.name}
+              </Text>
             </View>
-            <Text variant="title" accessibilityRole="header">
+
+            {/* Screen title */}
+            <Text variant="title" accessibilityRole="header" style={styles.screenTitle}>
               {today ? 'Today' : 'Work orders'}
             </Text>
+
             {today && (
-              <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+              <Text variant="metadata" style={styles.dateLabel}>
                 {new Intl.DateTimeFormat('en-GB', {
                   timeZone: m.timezone,
-                  weekday: 'short',
+                  weekday: 'long',
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
                 }).format(new Date(fixtureClock))}
               </Text>
             )}
+
             <ConnectionBanner />
-            {!today && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Button
-                  label="All"
-                  variant="filter"
-                  selected={filter === null}
+
+            {/* Filter tabs (Work Orders only) */}
+            {!today && statuses.length > 0 && (
+              <View style={styles.filterRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: filter === null }}
                   onPress={() => setFilter(null)}
-                />
+                  style={[
+                    styles.filterTab,
+                    filter === null && styles.filterTabActive,
+                  ]}
+                >
+                  <Text
+                    variant="label"
+                    style={[
+                      styles.filterTabText,
+                      filter === null && styles.filterTabTextActive,
+                    ]}
+                  >
+                    ALL
+                  </Text>
+                </Pressable>
                 {statuses.map((status) => (
-                  <Button
+                  <Pressable
                     key={status}
-                    label={status}
-                    variant="filter"
-                    selected={filter === status}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: filter === status }}
                     onPress={() => setFilter(status)}
-                  />
+                    style={[
+                      styles.filterTab,
+                      filter === status && styles.filterTabActive,
+                    ]}
+                  >
+                    <Text
+                      variant="label"
+                      style={[
+                        styles.filterTabText,
+                        filter === status && styles.filterTabTextActive,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {status.toUpperCase()}
+                    </Text>
+                  </Pressable>
                 ))}
               </View>
             )}
+
             {loading && <StatePanel title="Loading assigned work…" busy />}
             {error && (
               <StatePanel
@@ -154,25 +196,30 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                   m.timezone,
                 ) !==
                   agendaGroup(item.workOrder, fixtureClock, m.timezone)) && (
-                <Text
-                  variant="section"
-                  accessibilityRole="header"
-                  style={{ marginTop: 24, marginBottom: 4 }}
-                >
-                  {agendaGroup(item.workOrder, fixtureClock, m.timezone)}
-                  {' · '}
-                  {
-                    records.filter(
-                      (record) =>
-                        agendaGroup(
-                          record.workOrder,
-                          fixtureClock,
-                          m.timezone,
-                        ) ===
-                        agendaGroup(item.workOrder, fixtureClock, m.timezone),
-                    ).length
-                  }
-                </Text>
+                <View style={styles.groupHeader}>
+                  <Text
+                    variant="section"
+                    accessibilityRole="header"
+                    style={styles.groupLabel}
+                  >
+                    {agendaGroup(item.workOrder, fixtureClock, m.timezone)?.toUpperCase()}
+                  </Text>
+                  <View style={styles.groupCount}>
+                    <Text variant="label" style={styles.groupCountText}>
+                      {
+                        records.filter(
+                          (record) =>
+                            agendaGroup(
+                              record.workOrder,
+                              fixtureClock,
+                              m.timezone,
+                            ) ===
+                            agendaGroup(item.workOrder, fixtureClock, m.timezone),
+                        ).length
+                      }
+                    </Text>
+                  </View>
+                </View>
               )}
             <JobRow
               job={item.workOrder}
@@ -192,3 +239,92 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
     </ScreenShell>
   );
 }
+
+const styles = StyleSheet.create({
+  header: {
+    gap: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  workspaceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingBottom: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  orgMonogram: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: colors.accentSubtle,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  orgName: {
+    flex: 1,
+    color: colors.ink,
+  },
+  userName: {
+    color: colors.inkMuted,
+    flexShrink: 0,
+  },
+  screenTitle: {
+    marginTop: spacing.xs,
+  },
+  dateLabel: {
+    color: colors.inkSecondary,
+    marginTop: -spacing.sm,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  filterTab: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  filterTabActive: {
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
+  },
+  filterTabText: {
+    color: colors.inkSecondary,
+    letterSpacing: 0.5,
+  },
+  filterTabTextActive: {
+    color: '#FFFFFF',
+  },
+  groupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingTop: spacing.lg,
+    marginBottom: spacing.xs,
+  },
+  groupLabel: {
+    color: colors.inkMuted,
+    letterSpacing: 0.8,
+  },
+  groupCount: {
+    minWidth: 20,
+    height: 18,
+    borderRadius: 3,
+    backgroundColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
+  groupCountText: {
+    color: colors.inkSecondary,
+  },
+});

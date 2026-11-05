@@ -17,7 +17,7 @@ export function RecordIcon({
         height={20}
         viewBox="0 0 24 24"
         fill="none"
-        stroke={workOrderColors.inkSecondary}
+        stroke={workOrderColors.inkMuted}
         strokeWidth={1.7}
         strokeLinecap="round"
         strokeLinejoin="round"
