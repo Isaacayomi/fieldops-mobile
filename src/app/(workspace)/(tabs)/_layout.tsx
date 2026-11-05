@@ -10,12 +10,14 @@ export default function TabLayout() {
       safeAreaInsets={insets}
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.active,
-        tabBarInactiveTintColor: colors.inkSecondary,
+        // Brand orange for active tab — owns the identity
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.inkMuted,
         tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
-          backgroundColor: colors.background,
+          backgroundColor: colors.surface,
           borderTopColor: colors.border,
+          borderTopWidth: 1,
           height: 64 + insets.bottom,
           paddingTop: 8,
           paddingBottom: insets.bottom + 8,
@@ -23,7 +25,7 @@ export default function TabLayout() {
           paddingRight: insets.right + 8,
         },
         tabBarItemStyle: { minHeight: 48, paddingHorizontal: 4 },
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarLabelStyle: { fontSize: 11, letterSpacing: 0.3, fontWeight: '500' },
         tabBarIcon: ({ color }) => (
           <Icon
             name={
