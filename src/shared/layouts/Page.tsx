@@ -1,11 +1,19 @@
 import type { ReactNode } from 'react';
 import { ConnectionBanner } from '../hooks/DemoConnection';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
 import { ScreenShell } from './ScreenShell';
 import { Text } from '../ui/Text';
-import { Button } from '../ui/Button';
-import { spacing } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
+
 export function Page({
   title,
   subtitle,
@@ -40,37 +48,85 @@ export function Page({
           keyboardDismissMode="on-drag"
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
-          contentContainerStyle={{
-            flexGrow: 1,
-            paddingBottom: spacing.xl,
-            gap: spacing.md,
-          }}
+          contentContainerStyle={styles.scrollContent}
         >
+          {/* Back navigation */}
           {back && (
-            <View style={{ alignSelf: 'flex-start' }}>
-              <Button
-                label="‹ Back"
-                variant="secondary"
-                onPress={() =>
-                  router.canGoBack() ? router.back() : router.replace('/today')
-                }
-              />
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.replace('/today')
+              }
+              style={({ pressed }) => [
+                styles.backRow,
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="m15 5-7 7 7 7"
+                  stroke={colors.inkSecondary}
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                />
+              </Svg>
+              <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                Back
+              </Text>
+            </Pressable>
           )}
+
           {header}
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle && <Text variant="metadata">{subtitle}</Text>}
+
+          {/* Page title block */}
+          <View style={styles.titleBlock}>
+            <Text variant="title" accessibilityRole="header">
+              {title}
+            </Text>
+            {subtitle && (
+              <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                {subtitle}
+              </Text>
+            )}
+          </View>
+
           <ConnectionBanner />
+
           {children}
         </ScrollView>
+
         {footer && (
-          <View style={{ paddingVertical: spacing.md, gap: spacing.sm }}>
-            {footer}
-          </View>
+          <View style={styles.footer}>{footer}</View>
         )}
       </KeyboardAvoidingView>
     </ScreenShell>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
+  },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    alignSelf: 'flex-start',
+    paddingVertical: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  titleBlock: {
+    gap: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  footer: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+});

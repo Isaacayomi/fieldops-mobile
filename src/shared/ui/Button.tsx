@@ -1,14 +1,16 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { colors, radii, spacing } from '@/shared/theme/tokens';
 import { Text } from './Text';
+
 type Props = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
   selected?: boolean;
-  variant?: 'primary' | 'secondary' | 'filter';
+  variant?: 'primary' | 'secondary' | 'danger' | 'filter';
 };
+
 export function Button({
   label,
   onPress,
@@ -17,10 +19,15 @@ export function Button({
   selected,
   variant = 'primary',
 }: Props) {
-  const palette = colors;
-  const primary = variant === 'primary';
-  const activeFilter = variant === 'filter' && selected;
-  const foreground = primary || activeFilter ? palette.surface : palette.ink;
+  const isPrimary = variant === 'primary';
+  const isDanger = variant === 'danger';
+  const isFilter = variant === 'filter';
+  const activeFilter = isFilter && selected;
+
+  // Determine foreground text/icon color
+  const foreground =
+    isPrimary || isDanger || activeFilter ? '#FFFFFF' : colors.ink;
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -34,34 +41,37 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        {
-          backgroundColor: primary
-            ? pressed
-              ? palette.accentPressed
-              : palette.accent
-            : activeFilter
-              ? palette.ink
-              : pressed
-                ? palette.background
-                : palette.surface,
-          borderColor: primary
-            ? pressed
-              ? palette.accentPressed
-              : palette.accent
-            : activeFilter
-              ? palette.ink
-              : palette.controlBorder,
-          opacity: disabled ? 0.5 : 1,
+        isPrimary && {
+          backgroundColor: pressed ? colors.accentPressed : colors.accent,
+          borderColor: pressed ? colors.accentPressed : colors.accent,
         },
+        isDanger && {
+          backgroundColor: pressed ? '#8C2028' : colors.danger,
+          borderColor: pressed ? '#8C2028' : colors.danger,
+        },
+        isFilter && !activeFilter && {
+          backgroundColor: pressed ? colors.pressed : colors.surface,
+          borderColor: colors.controlBorder,
+        },
+        activeFilter && {
+          backgroundColor: colors.ink,
+          borderColor: colors.ink,
+        },
+        !isPrimary && !isDanger && !isFilter && {
+          backgroundColor: pressed ? colors.pressed : colors.surface,
+          borderColor: colors.controlBorder,
+        },
+        disabled && { opacity: 0.45 },
       ]}
     >
-      {busy && <ActivityIndicator color={foreground} />}
+      {busy && <ActivityIndicator color={foreground} size="small" />}
       <Text variant="control" style={{ color: foreground }}>
         {label}
       </Text>
     </Pressable>
   );
 }
+
 const styles = StyleSheet.create({
   base: {
     minHeight: 48,
@@ -69,7 +79,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.control,
     borderWidth: 1,
     borderColor: colors.controlBorder,
-    padding: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm + 2,
     flexDirection: 'row',
     gap: spacing.sm,
     alignItems: 'center',
