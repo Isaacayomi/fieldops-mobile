@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
@@ -6,7 +7,6 @@ import {
   Section,
   Metadata,
   ActionRow,
-  Notice,
   StatePanel,
 } from '@/shared/ui/Operational';
 import { mobileSupportService } from '@/services';
@@ -14,6 +14,8 @@ import { useResource } from '@/shared/hooks/useResource';
 import { useWorkspace } from '../auth/SessionProvider';
 import { useWorkspaceScope } from '../auth/useWorkspaceScope';
 import { AssociatedWorkOrders } from './AssociatedWorkOrders';
+import { colors, spacing } from '@/shared/theme/tokens';
+
 export function AssetDetailsScreen({ id }: { id: string }) {
   const scope = useWorkspaceScope();
   const { timezone } = useWorkspace();
@@ -23,6 +25,7 @@ export function AssetDetailsScreen({ id }: { id: string }) {
       [scope, id],
     ),
   );
+
   return (
     <Page
       title="Asset details"
@@ -44,9 +47,10 @@ export function AssetDetailsScreen({ id }: { id: string }) {
           onRetry={retry}
         />
       )}
+
       {data && (
         <>
-          <Section title="Identification">
+          <Section title="IDENTIFICATION">
             <Metadata label="Equipment" value={data.asset.name} />
             <Metadata label="Asset tag" value={data.asset.reference} />
             {data.identification ? (
@@ -62,10 +66,15 @@ export function AssetDetailsScreen({ id }: { id: string }) {
                 />
               </>
             ) : (
-              <Text>No further identification supplied.</Text>
+              <View style={styles.paddedBlock}>
+                <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                  No further identification supplied.
+                </Text>
+              </View>
             )}
           </Section>
-          <Section title="Location">
+
+          <Section title="LOCATION">
             {data.site ? (
               <ActionRow
                 title={data.site.name}
@@ -78,29 +87,39 @@ export function AssetDetailsScreen({ id }: { id: string }) {
                 }
               />
             ) : (
-              <Text>Site information unavailable.</Text>
+              <View style={styles.paddedBlock}>
+                <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                  Site information unavailable.
+                </Text>
+              </View>
             )}
           </Section>
-          <Section title="Service history">
+
+          <Section title={`SERVICE HISTORY (${data.serviceHistory.length})`}>
             {data.serviceHistory.length ? (
               data.serviceHistory.map((record) => (
-                <Section
-                  key={record.id}
-                  title={new Intl.DateTimeFormat('en-GB', {
-                    timeZone: timezone,
-                    dateStyle: 'medium',
-                  }).format(new Date(record.servicedAt))}
-                >
-                  <Text>{record.summary}</Text>
-                </Section>
+                <View key={record.id} style={styles.historyRow}>
+                  <Text variant="label" style={styles.historyDate}>
+                    {new Intl.DateTimeFormat('en-GB', {
+                      timeZone: timezone,
+                      dateStyle: 'medium',
+                    }).format(new Date(record.servicedAt)).toUpperCase()}
+                  </Text>
+                  <Text variant="body" style={styles.historySummary}>
+                    {record.summary}
+                  </Text>
+                </View>
               ))
             ) : (
-              <StatePanel
-                title="No service records available"
-                message="No sample history has been supplied for this asset and technician."
-              />
+              <View style={styles.paddedBlock}>
+                <StatePanel
+                  title="No service records available"
+                  message="No sample history has been supplied for this asset and technician."
+                />
+              </View>
             )}
           </Section>
+
           <AssociatedWorkOrders
             jobs={data.workOrders}
             site={data.site?.name ?? 'Site unavailable'}
@@ -111,3 +130,23 @@ export function AssetDetailsScreen({ id }: { id: string }) {
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  paddedBlock: {
+    padding: spacing.lg,
+  },
+  historyRow: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    gap: spacing.xs,
+  },
+  historyDate: {
+    color: colors.inkMuted,
+    letterSpacing: 0.6,
+  },
+  historySummary: {
+    color: colors.ink,
+  },
+});

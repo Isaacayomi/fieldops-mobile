@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
@@ -6,13 +7,14 @@ import {
   Section,
   Metadata,
   ActionRow,
-  Notice,
   StatePanel,
 } from '@/shared/ui/Operational';
 import { mobileSupportService } from '@/services';
 import { useResource } from '@/shared/hooks/useResource';
 import { useWorkspaceScope } from '../auth/useWorkspaceScope';
 import { AssociatedWorkOrders } from './AssociatedWorkOrders';
+import { colors, spacing } from '@/shared/theme/tokens';
+
 export function SiteDetailsScreen({ id }: { id: string }) {
   const scope = useWorkspaceScope();
   const { data, loading, error, retry } = useResource(
@@ -21,6 +23,7 @@ export function SiteDetailsScreen({ id }: { id: string }) {
       [scope, id],
     ),
   );
+
   return (
     <Page title="Site details" subtitle={data?.site.name ?? ''} back>
       {loading && <StatePanel title="Loading site…" busy />}
@@ -38,17 +41,19 @@ export function SiteDetailsScreen({ id }: { id: string }) {
           onRetry={retry}
         />
       )}
+
       {data && (
         <>
-          <Section title="Location">
-            <Metadata label="Site" value={data.site.name} />
+          <Section title="LOCATION & CUSTOMER">
+            <Metadata label="Site name" value={data.site.name} />
             <Metadata
               label="Customer"
               value={data.customer?.name ?? 'Unavailable'}
             />
-            <Text>{data.site.address}</Text>
+            <Metadata label="Address" value={data.site.address} />
           </Section>
-          <Section title="Site contact">
+
+          <Section title="SITE CONTACT">
             {data.contact ? (
               <>
                 <Metadata label="Name" value={data.contact.name} />
@@ -56,15 +61,23 @@ export function SiteDetailsScreen({ id }: { id: string }) {
                 <Metadata label="Email" value={data.contact.email} />
               </>
             ) : (
-              <Text>No contact information supplied.</Text>
+              <View style={styles.paddedBlock}>
+                <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                  No contact information supplied.
+                </Text>
+              </View>
             )}
           </Section>
-          <Section title="Operational details">
-            <Text>
-              {data.operationalNotes ?? 'No operational details supplied.'}
-            </Text>
+
+          <Section title="OPERATIONAL DETAILS">
+            <View style={styles.paddedBlock}>
+              <Text variant="body" style={{ color: colors.ink }}>
+                {data.operationalNotes ?? 'No operational details supplied.'}
+              </Text>
+            </View>
           </Section>
-          <Section title="Equipment">
+
+          <Section title={`EQUIPMENT AT THIS SITE (${data.assets.length})`}>
             {data.assets.length ? (
               data.assets.map((asset) => (
                 <ActionRow
@@ -79,9 +92,14 @@ export function SiteDetailsScreen({ id }: { id: string }) {
                 />
               ))
             ) : (
-              <Text>No assets are listed for this site.</Text>
+              <View style={styles.paddedBlock}>
+                <Text variant="metadata" style={{ color: colors.inkSecondary }}>
+                  No assets are listed for this site.
+                </Text>
+              </View>
             )}
           </Section>
+
           <AssociatedWorkOrders
             jobs={data.workOrders}
             site={data.site.name}
@@ -92,3 +110,9 @@ export function SiteDetailsScreen({ id }: { id: string }) {
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  paddedBlock: {
+    padding: spacing.lg,
+  },
+});
