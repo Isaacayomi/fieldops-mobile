@@ -1,8 +1,9 @@
-import { View } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { Field } from '@/shared/ui/Field';
-import { Button } from '@/shared/ui/Button';
 import { Text } from '@/shared/ui/Text';
+import { colors, radii, spacing } from '@/shared/theme/tokens';
 import type { ChecklistItem, ChecklistResponse } from './model';
+
 export function ChecklistInput({
   item,
   response,
@@ -16,34 +17,66 @@ export function ChecklistInput({
   onChange: (response: ChecklistResponse, raw?: string) => void;
   error: string | null;
 }) {
+  const isYesNo = item.type === 'yesNo';
+  const isText = item.type === 'text';
+
   return (
-    <View style={{ gap: 8 }}>
-      <Text variant="recordTitle">
-        {item.label}
-        {item.required ? ' · Required' : ''}
-      </Text>
-      {item.instructions && <Text variant="metadata">{item.instructions}</Text>}
-      {item.type === 'yesNo' ? (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[true, false].map((value) => (
-            <Button
-              key={String(value)}
-              label={value ? 'Yes' : 'No'}
-              selected={response?.type === 'yesNo' && response.value === value}
-              variant={
-                response?.type === 'yesNo' && response.value === value
-                  ? 'primary'
-                  : 'secondary'
-              }
-              onPress={() =>
-                onChange({ itemId: item.id, type: 'yesNo', value })
-              }
-            />
-          ))}
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text variant="recordTitle" style={styles.itemTitle}>
+          {item.label}
+        </Text>
+        {item.required && (
+          <View style={styles.requiredBadge}>
+            <Text variant="label" style={styles.requiredText}>
+              REQUIRED
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {item.instructions ? (
+        <Text variant="metadata" style={styles.instructions}>
+          {item.instructions}
+        </Text>
+      ) : null}
+
+      {isYesNo ? (
+        <View style={styles.segmentedGroup}>
+          {[true, false].map((value) => {
+            const isSelected =
+              response?.type === 'yesNo' && response.value === value;
+            return (
+              <Pressable
+                key={String(value)}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.label}, ${value ? 'Yes' : 'No'}`}
+                accessibilityState={{ selected: isSelected }}
+                onPress={() =>
+                  onChange({ itemId: item.id, type: 'yesNo', value })
+                }
+                style={({ pressed }) => [
+                  styles.segmentButton,
+                  isSelected && styles.segmentButtonSelected,
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <Text
+                  variant="control"
+                  style={[
+                    styles.segmentText,
+                    isSelected && styles.segmentTextSelected,
+                  ]}
+                >
+                  {value ? 'Yes' : 'No'}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-      ) : item.type === 'text' ? (
+      ) : isText ? (
         <Field
-          label={item.label}
+          label="Response"
           multiline
           value={response?.type === 'text' ? response.value : ''}
           onChangeText={(value) =>
@@ -52,7 +85,7 @@ export function ChecklistInput({
         />
       ) : (
         <Field
-          label={`${item.label}${item.unit ? ` (${item.unit})` : ''}`}
+          label={`Value${item.unit ? ` (${item.unit})` : ''}`}
           keyboardType="numbers-and-punctuation"
           value={raw}
           onChangeText={(value) =>
@@ -67,7 +100,76 @@ export function ChecklistInput({
           }
         />
       )}
-      {error && <Text accessibilityRole="alert">{error}</Text>}
+
+      {error ? (
+        <Text
+          accessibilityRole="alert"
+          variant="metadata"
+          style={{ color: colors.danger, marginTop: 4 }}
+        >
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    padding: spacing.lg,
+    gap: spacing.sm + 2,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  itemTitle: {
+    flex: 1,
+    color: colors.ink,
+  },
+  requiredBadge: {
+    backgroundColor: colors.accentSubtle,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+    borderRadius: radii.label,
+    paddingHorizontal: spacing.xs + 2,
+    paddingVertical: 2,
+  },
+  requiredText: {
+    color: colors.accent,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  instructions: {
+    color: colors.inkSecondary,
+    marginTop: -2,
+  },
+  segmentedGroup: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  segmentButton: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radii.control,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentButtonSelected: {
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
+  },
+  segmentText: {
+    color: colors.ink,
+  },
+  segmentTextSelected: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+});

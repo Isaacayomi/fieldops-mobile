@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
-import { Notice, StatePanel, Section } from '@/shared/ui/Operational';
+import { StatePanel, Section } from '@/shared/ui/Operational';
 import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useJob, useDraft } from '../work-orders/hooks';
 import { localCommands } from '@/services';
 import { validateResponse } from './validation';
 import { ChecklistInput } from './ChecklistInput';
+import { colors, radii, spacing } from '@/shared/theme/tokens';
+
 export function ChecklistScreen({ id }: { id: string }) {
   const { data, loading, error, retry } = useJob(id);
   const { draft, scope } = useDraft(id);
@@ -27,6 +30,7 @@ export function ChecklistScreen({ id }: { id: string }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   useDiscardGuard(dirty);
+
   if (!data)
     return (
       <Page title="Checklist" back>
@@ -38,12 +42,16 @@ export function ChecklistScreen({ id }: { id: string }) {
         />
       </Page>
     );
+
   const items = data.checklist?.items ?? [];
   const errors = items.map((i) => validateResponse(i, responses[i.id]));
   const answered = items.filter((i) => {
     const r = responses[i.id];
     return r?.type === 'text' ? r.value.trim() !== '' : r && r.value !== null;
   }).length;
+  const progressPercent =
+    items.length > 0 ? Math.round((answered / items.length) * 100) : 0;
+
   const save = async () => {
     setReview(true);
     if (
@@ -68,6 +76,7 @@ export function ChecklistScreen({ id }: { id: string }) {
       setBusy(false);
     }
   };
+
   return (
     <Page
       title={data.workOrder.reference}
@@ -81,14 +90,36 @@ export function ChecklistScreen({ id }: { id: string }) {
         />
       }
     >
-      <Text>
-        {answered} / {items.length} answered
-      </Text>
+      {/* Progress Block */}
+      <View style={styles.progressContainer}>
+        <View style={styles.progressHeader}>
+          <Text variant="label" style={styles.progressLabel}>
+            COMPLETION PROGRESS
+          </Text>
+          <Text variant="metadata" style={styles.progressCount}>
+            {answered} of {items.length} answered ({progressPercent}%)
+          </Text>
+        </View>
+        <View style={styles.progressBarBg}>
+          <View
+            style={[
+              styles.progressBarFill,
+              {
+                width: `${progressPercent}%`,
+                backgroundColor:
+                  progressPercent === 100 ? colors.success : colors.accent,
+              },
+            ]}
+          />
+        </View>
+      </View>
+
       {!items.length && <StatePanel title="No checklist attached" />}
+
       {items.map((item, index) => (
         <Section
           key={item.id}
-          title={`Item ${index + 1}`}
+          title={`ITEM ${index + 1} OF ${items.length}`}
         >
           <ChecklistInput
             item={item}
@@ -105,7 +136,61 @@ export function ChecklistScreen({ id }: { id: string }) {
           />
         </Section>
       ))}
-      {message && <Text accessibilityLiveRegion="polite">{message}</Text>}
+
+      {message ? (
+        <View style={styles.messageBox}>
+          <Text
+            variant="metadata"
+            style={{ color: colors.inkSecondary }}
+            accessibilityLiveRegion="polite"
+          >
+            {message}
+          </Text>
+        </View>
+      ) : null}
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  progressContainer: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.container,
+    padding: spacing.md,
+    gap: spacing.xs + 2,
+    marginBottom: spacing.xs,
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  progressLabel: {
+    color: colors.inkMuted,
+    letterSpacing: 0.8,
+  },
+  progressCount: {
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  progressBarBg: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.surfaceRaised,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  messageBox: {
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.control,
+    marginTop: spacing.xs,
+  },
+});
