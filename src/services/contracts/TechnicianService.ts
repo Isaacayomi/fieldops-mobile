@@ -3,11 +3,16 @@ import type {
   Site,
   Technician,
   WorkOrderSnapshot,
+  LifecycleStatus,
+  BlockedCategory,
 } from '../../features/work-orders/model';
-import type { ChecklistDefinition } from '../../features/checklists/model';
+import type {
+  ChecklistDefinition,
+  ChecklistResponse,
+} from '../../features/checklists/model';
 export type RequestScope = { organizationId: string; technicianId: string };
 export type Page<T> = { items: readonly T[]; nextCursor: string | null };
-// Read-only until permission and mutation rules have been approved.
+
 export interface TechnicianService {
   listAssignedWorkOrders(
     scope: RequestScope,
@@ -22,6 +27,44 @@ export interface TechnicianService {
   getTechnician(scope: RequestScope): Promise<Technician | null>;
   getChecklist(
     scope: RequestScope,
-    id: string,
+    id: string | null,
   ): Promise<ChecklistDefinition | null>;
+  updateStatus(
+    scope: RequestScope,
+    id: string,
+    status: LifecycleStatus,
+    notes?: string,
+  ): Promise<WorkOrderSnapshot>;
+  reportBlocked(
+    scope: RequestScope,
+    id: string,
+    category: BlockedCategory,
+    notes: string,
+  ): Promise<WorkOrderSnapshot>;
+  submitChecklist(
+    scope: RequestScope,
+    id: string,
+    responses: Record<string, ChecklistResponse>,
+  ): Promise<void>;
+  addEvidence(
+    scope: RequestScope,
+    id: string,
+    context: 'Before' | 'After',
+    fileUri: string,
+    caption?: string,
+    options?: {
+      type?: 'photo' | 'document';
+      mimeType?: string;
+      fileName?: string;
+      fileSizeBytes?: number;
+      fileData?: string;
+    },
+  ): Promise<void>;
+  submitSignature(
+    scope: RequestScope,
+    id: string,
+    signerName: string,
+    signerRoleOrTitle: string,
+    signatureVectorSvg: string,
+  ): Promise<void>;
 }

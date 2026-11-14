@@ -90,6 +90,72 @@ test('sign-out invalidates a pending mock command', async () => {
   await assert.rejects(pending, /Session ended/);
 });
 
+test('checklist drafts, notes, and photos persist across app restart and are rehydrated', async () => {
+  const reads = new MockTechnicianService();
+  const commands1 = new MockLocalCommands(reads);
+  const scope = { organizationId: 'org-delta', technicianId: 'tech-amina' };
+
+  // 1. Technician records checklist, notes, and photos
+  await commands1.saveResponses(scope, 'wo-1048', {
+    'pump-leak': { itemId: 'pump-leak', type: 'yesNo', value: true },
+  });
+  await commands1.saveNote(scope, 'wo-1048', 'Persistent inspection note');
+  await commands1.addEvidence(scope, 'wo-1048', {
+    uri: 'file:///persistent-photo.jpg',
+    context: 'Before',
+  });
+
+  // 2. Simulate app termination/restart: create new service instance without calling clear()
+  const commands2 = new MockLocalCommands(reads);
+  await commands2.rehydrate();
+
+  // 3. Verify drafts survived termination
+  const rehydrated = commands2.getDraft(scope, 'wo-1048');
+  assert.equal(rehydrated.notes, 'Persistent inspection note');
+  assert.equal(rehydrated.evidence.length, 1);
+  assert.equal(rehydrated.evidence[0]?.uri, 'file:///persistent-photo.jpg');
+  assert.equal(rehydrated.responses['pump-leak']?.type, 'yesNo');
+  assert.equal(rehydrated.responses['pump-leak']?.value, true);
+
+  // Clean up
+  commands2.clear();
+});
+
+test('sign-out preserves unfinished drafts in local storage for the user while clearing memory session', async () => {
+  const reads = new MockTechnicianService();
+  const commands = new MockLocalCommands(reads);
+  const scopeA = { organizationId: 'org-delta', technicianId: 'tech-amina' };
+  const scopeB = { organizationId: 'org-delta', technicianId: 'tech-other' };
+
+  // 1. Amina creates uncompleted drafts
+  await commands.saveResponses(scopeA, 'wo-1048', {
+    'pump-leak': { itemId: 'pump-leak', type: 'yesNo', value: false },
+  });
+  await commands.saveNote(
+    scopeA,
+    'wo-1048',
+    'Draft note that must not be lost',
+  );
+
+  // 2. Technician signs out: active session memory is cleared
+  commands.clear();
+  assert.equal(commands.getDraft(scopeA, 'wo-1048').notes, '');
+
+  // 3. Re-authenticating / signing back in rehydrates Amina's drafts from local persistent storage
+  await commands.rehydrate();
+  assert.equal(
+    commands.getDraft(scopeA, 'wo-1048').notes,
+    'Draft note that must not be lost',
+  );
+
+  // 4. Strict isolation: another technician signing in on the same device sees empty drafts
+  assert.equal(commands.getDraft(scopeB, 'wo-1048').notes, '');
+  assert.equal(commands.listDrafts(scopeB).length, 0);
+
+  // Clean up
+  await commands.purgeAll();
+});
+
 test('agenda uses organization-local dates across month and midnight boundaries', () => {
   assert.equal(dateKey('2026-10-10T23:30:00Z', 'Africa/Lagos'), '2026-10-11');
   const job = workOrders.find((w) => w.id === 'wo-1048')!;

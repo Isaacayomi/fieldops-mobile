@@ -4,6 +4,10 @@ export type EvidenceDraft = {
   id: string;
   context: 'Before' | 'After';
   uri: string;
+  type?: 'photo' | 'document';
+  mimeType?: string;
+  fileName?: string;
+  fileSizeBytes?: number;
 };
 export type JobDraft = {
   responses: Record<string, ChecklistResponse>;

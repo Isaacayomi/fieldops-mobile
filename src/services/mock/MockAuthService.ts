@@ -17,12 +17,52 @@ export class MockAuthService implements AuthService {
     if (this.session.memberships.length === 1)
       this.session.activeOrganizationId =
         this.session.memberships[0]!.organizationId;
+
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4001';
+    try {
+      await fetch(`${apiUrl}/api/v1/auth/sign-in`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-organization-id': this.session.activeOrganizationId || 'org-delta',
+          'x-user-id': this.session.user.id,
+          'x-user-role': 'technician',
+        },
+        body: JSON.stringify({
+          userId: this.session.user.id,
+          organizationId: this.session.activeOrganizationId || 'org-delta',
+        }),
+      });
+    } catch {
+      // Allow offline preview or mock-only mode to succeed gracefully
+    }
+
     return copy(this.session);
   }
   async selectOrganization(id: string) {
     if (!this.session?.memberships.some((m) => m.organizationId === id))
       throw new Error('Workspace membership is unavailable.');
     this.session = { ...this.session, activeOrganizationId: id };
+
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4001';
+    try {
+      await fetch(`${apiUrl}/api/v1/auth/sign-in`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-organization-id': id,
+          'x-user-id': this.session.user.id,
+          'x-user-role': 'technician',
+        },
+        body: JSON.stringify({
+          userId: this.session.user.id,
+          organizationId: id,
+        }),
+      });
+    } catch {
+      // Allow offline preview
+    }
+
     return copy(this.session);
   }
   async signOut() {

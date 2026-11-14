@@ -40,6 +40,8 @@ export const sites: readonly Site[] = [
     customerId: 'customer-meridian',
     name: 'North depot',
     address: '18 Depot Road, Ikeja, Lagos',
+    latitude: 6.6018,
+    longitude: 3.3515,
   },
   {
     ...audit,
@@ -47,6 +49,8 @@ export const sites: readonly Site[] = [
     customerId: 'customer-harbour',
     name: 'East packaging plant',
     address: '42 Industrial Avenue, Ilupeju, Lagos',
+    latitude: 6.4474,
+    longitude: 3.3642,
   },
 ];
 export const assets: readonly Asset[] = [
