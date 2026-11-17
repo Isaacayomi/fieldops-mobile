@@ -31,10 +31,7 @@ export function Section({
 export function Notice({ children }: PropsWithChildren) {
   return (
     <View style={styles.notice}>
-      <Text
-        variant="metadata"
-        style={{ color: colors.inkSecondary }}
-      >
+      <Text variant="metadata" style={{ color: colors.inkSecondary }}>
         {children}
       </Text>
     </View>

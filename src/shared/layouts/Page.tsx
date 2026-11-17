@@ -48,7 +48,10 @@ export function Page({
           keyboardDismissMode="on-drag"
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            tabScreen && { paddingBottom: 104 },
+          ]}
         >
           {/* Back navigation */}
           {back && (
@@ -96,9 +99,7 @@ export function Page({
           {children}
         </ScrollView>
 
-        {footer && (
-          <View style={styles.footer}>{footer}</View>
-        )}
+        {footer && <View style={styles.footer}>{footer}</View>}
       </KeyboardAvoidingView>
     </ScreenShell>
   );

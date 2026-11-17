@@ -1,5 +1,11 @@
 import { useCallback, useState } from 'react';
-import { FlatList, View, RefreshControl, StyleSheet, Pressable } from 'react-native';
+import {
+  FlatList,
+  View,
+  RefreshControl,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { mobileSupportService } from '@/services';
 import { useWorkspaceScope } from '../auth/useWorkspaceScope';
@@ -68,7 +74,7 @@ export function NotificationsScreen() {
         keyExtractor={(n) => n.id}
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 104 }}
         refreshControl={
           <RefreshControl
             refreshing={loading}
@@ -156,12 +162,7 @@ export function NotificationsScreen() {
         renderItem={({ item }) => {
           const isUnread = !item.read;
           return (
-            <View
-              style={[
-                styles.itemRow,
-                isUnread && styles.itemRowUnread,
-              ]}
-            >
+            <View style={[styles.itemRow, isUnread && styles.itemRowUnread]}>
               {/* Left indicator bar */}
               <View
                 style={[
@@ -240,10 +241,7 @@ export function NotificationsScreen() {
                   >
                     {item.message}
                   </Text>
-                  <Text
-                    variant="label"
-                    style={styles.openJobLink}
-                  >
+                  <Text variant="label" style={styles.openJobLink}>
                     VIEW WORK ORDER →
                   </Text>
                 </Pressable>

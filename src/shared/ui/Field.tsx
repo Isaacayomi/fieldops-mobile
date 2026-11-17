@@ -32,7 +32,10 @@ export function Field({ label, error, hint, style, ...props }: Props) {
         </Text>
       )}
       {error && (
-        <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 13 }}>
+        <Text
+          accessibilityRole="alert"
+          style={{ color: colors.danger, fontSize: 13 }}
+        >
           {error}
         </Text>
       )}

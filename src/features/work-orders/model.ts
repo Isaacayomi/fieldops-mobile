@@ -1,3 +1,6 @@
+import type { BlockedCategory, BlockedState } from '../../services/api';
+export type { BlockedCategory, BlockedState };
+
 export type OrganizationRole =
   'owner' | 'manager' | 'dispatcher' | 'technician';
 export type LifecycleStatus =
@@ -22,6 +25,8 @@ export type Site = TenantRecord & {
   customerId: string;
   name: string;
   address: string;
+  latitude?: number | undefined;
+  longitude?: number | undefined;
 };
 export type Asset = TenantRecord & {
   siteId: string;
@@ -33,11 +38,12 @@ export type WorkOrder = TenantRecord & {
   title: string;
   instructions: string;
   siteId: string;
-  assetId: string;
+  assetId: string | null;
   assignedTechnicianId: string;
-  checklistDefinitionId: string;
+  checklistDefinitionId: string | null;
   status: LifecycleStatus;
   dueAt: string | null;
+  blockedState?: BlockedState | undefined;
 };
 export type WorkOrderSnapshot = {
   workOrder: WorkOrder;

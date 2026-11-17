@@ -89,10 +89,7 @@ export function ProfileScreen() {
       </Section>
 
       <Section title="Account">
-        <ActionRow
-          title="Settings"
-          onPress={() => router.push('/settings')}
-        />
+        <ActionRow title="Settings" onPress={() => router.push('/settings')} />
         <ActionRow
           title="Offline / sync status"
           onPress={() => router.push('/sync-status')}

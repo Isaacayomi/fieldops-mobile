@@ -119,7 +119,8 @@ export function SyncStatusScreen() {
         ) : (
           <View style={styles.emptyContainer}>
             <Text variant="body" style={{ color: colors.inkSecondary }}>
-              No session drafts retained. Checklist responses, notes, photos, and signatures captured during this session will be listed here.
+              No session drafts retained. Checklist responses, notes, photos,
+              and signatures captured during this session will be listed here.
             </Text>
           </View>
         )}
@@ -127,7 +128,9 @@ export function SyncStatusScreen() {
 
       {/* Simulated pending operations */}
       {data && (
-        <Section title={`SIMULATED OPERATIONS QUEUE (${data.operations.length})`}>
+        <Section
+          title={`SIMULATED OPERATIONS QUEUE (${data.operations.length})`}
+        >
           {!data.operations.length ? (
             <View style={styles.emptyContainer}>
               <Text variant="body" style={{ color: colors.inkSecondary }}>
@@ -167,7 +170,9 @@ export function SyncStatusScreen() {
                             fontWeight: '600',
                           }}
                         >
-                          {isFailed ? 'FAILED · SIMULATED' : 'PENDING · SIMULATED'}
+                          {isFailed
+                            ? 'FAILED · SIMULATED'
+                            : 'PENDING · SIMULATED'}
                         </Text>
                       </View>
                     </View>
@@ -194,9 +199,7 @@ export function SyncStatusScreen() {
                     />
 
                     <Button
-                      label={
-                        isFailed ? 'Simulate retry' : 'Simulate sending'
-                      }
+                      label={isFailed ? 'Simulate retry' : 'Simulate sending'}
                       variant="secondary"
                       disabled={Boolean(busy) || mode !== 'normal'}
                       busy={busy === operation.id}
@@ -256,7 +259,7 @@ const styles = StyleSheet.create({
   },
   segmentButton: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     borderRadius: radii.control,
     borderWidth: 1,
     borderColor: colors.controlBorder,
@@ -266,8 +269,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   segmentButtonActive: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   segmentButtonText: {
     color: colors.ink,

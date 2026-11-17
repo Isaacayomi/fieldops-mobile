@@ -14,11 +14,15 @@ export function useJob(id: string) {
       if (!snapshot) return null;
       const [site, asset, checklist] = await Promise.all([
         technicianService.getSite(scope, snapshot.workOrder.siteId),
-        technicianService.getAsset(scope, snapshot.workOrder.assetId),
-        technicianService.getChecklist(
-          scope,
-          snapshot.workOrder.checklistDefinitionId,
-        ),
+        snapshot.workOrder.assetId
+          ? technicianService.getAsset(scope, snapshot.workOrder.assetId)
+          : Promise.resolve(null),
+        snapshot.workOrder.checklistDefinitionId
+          ? technicianService.getChecklist(
+              scope,
+              snapshot.workOrder.checklistDefinitionId,
+            )
+          : Promise.resolve(null),
       ]);
       return { ...snapshot, site, asset, checklist };
     }, [id, m.organizationId, m.technicianId]),

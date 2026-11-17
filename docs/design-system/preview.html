@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FieldOps Design System v2.0.1 — Verified Visual Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #f8f9fa;
+        --bg-surface: #ffffff;
+        --bg-surface-raised: #f1f3f5;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-subtle: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --action-primary: #1d4ed8;
+        --action-primary-hover: #1e40af;
+        --action-primary-pressed: #1e3a8a;
+        --action-subtle-bg: #eff6ff;
+        --action-subtle-border: #bfdbfe;
+
+        /* Status triples (Verified >= 4.5:1 WCAG AA) */
+        --status-assigned-bg: #f1f3f5;
+        --status-assigned-border: #cbd5e1;
+        --status-assigned-text: #334155; /* 9.31:1 */
+        --status-accepted-bg: #f0f9ff;
+        --status-accepted-border: #bae6fd;
+        --status-accepted-text: #0369a1; /* 5.57:1 */
+        --status-enroute-bg: #f0f9ff;
+        --status-enroute-border: #bae6fd;
+        --status-enroute-text: #075985; /* 7.09:1 */
+        --status-onsite-bg: #eff6ff;
+        --status-onsite-border: #bfdbfe;
+        --status-onsite-text: #1d4ed8; /* 6.16:1 */
+        --status-completed-bg: #f5f3ff;
+        --status-completed-border: #ddd6fe;
+        --status-completed-text: #5b21b6; /* 8.19:1 */
+        --status-confirmed-bg: #ecfdf5;
+        --status-confirmed-border: #a7f3d0;
+        --status-confirmed-text: #047857; /* 5.21:1 */
+        --status-closed-bg: #f1f3f5;
+        --status-closed-border: #cbd5e1;
+        --status-closed-text: #475569; /* 6.81:1 */
+        --status-blocked-bg: #fffbeb;
+        --status-blocked-border: #fde68a;
+        --status-blocked-text: #92400e; /* 6.84:1 */
+        --status-overdue-bg: #fef2f2;
+        --status-overdue-border: #fecaca;
+        --status-overdue-text: #b91c1c; /* 5.91:1 */
+        --status-cancelled-bg: #f1f3f5;
+        --status-cancelled-border: #cbd5e1;
+        --status-cancelled-text: #475569; /* 6.81:1 */
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          'Plus Jakarta Sans',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: var(--bg-canvas);
+        color: var(--text-primary);
+        line-height: 1.5;
+        padding: 32px 20px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        border-bottom: 2px solid var(--border-strong);
+        padding-bottom: 24px;
+        margin-bottom: 40px;
+      }
+      .badge-sys {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 3px 8px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+      }
+      p.lead {
+        color: var(--text-secondary);
+        font-size: 15px;
+        margin-top: 4px;
+      }
+
+      section {
+        margin-bottom: 48px;
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      h2::before {
+        content: '';
+        display: inline-block;
+        width: 4px;
+        height: 18px;
+        background: var(--action-primary);
+        border-radius: 2px;
+      }
+
+      /* Color Palette Grid */
+      .palette-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .color-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .color-swatch {
+        height: 48px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      .color-name {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .color-meta {
+        font-family: 'IBM Plex Sans', monospace;
+        font-size: 12px;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Badges */
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 3px 8px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-style: solid;
+        white-space: nowrap;
+      }
+      .badge-assigned {
+        background: var(--status-assigned-bg);
+        border-color: var(--status-assigned-border);
+        color: var(--status-assigned-text);
+      }
+      .badge-accepted {
+        background: var(--status-accepted-bg);
+        border-color: var(--status-accepted-border);
+        color: var(--status-accepted-text);
+      }
+      .badge-enroute {
+        background: var(--status-enroute-bg);
+        border-color: var(--status-enroute-border);
+        color: var(--status-enroute-text);
+      }
+      .badge-onsite {
+        background: var(--status-onsite-bg);
+        border-color: var(--status-onsite-border);
+        color: var(--status-onsite-text);
+      }
+      .badge-completed {
+        background: var(--status-completed-bg);
+        border-color: var(--status-completed-border);
+        color: var(--status-completed-text);
+      }
+      .badge-confirmed {
+        background: var(--status-confirmed-bg);
+        border-color: var(--status-confirmed-border);
+        color: var(--status-confirmed-text);
+      }
+      .badge-closed {
+        background: var(--status-closed-bg);
+        border-color: var(--status-closed-border);
+        color: var(--status-closed-text);
+      }
+      .badge-blocked {
+        background: var(--status-blocked-bg);
+        border-color: var(--status-blocked-border);
+        color: var(--status-blocked-text);
+      }
+      .badge-overdue {
+        background: var(--status-overdue-bg);
+        border-color: var(--status-overdue-border);
+        color: var(--status-overdue-text);
+      }
+      .badge-cancelled {
+        background: var(--status-cancelled-bg);
+        border-color: var(--status-cancelled-border);
+        color: var(--status-cancelled-text);
+        text-decoration: line-through;
+      }
+
+      /* Buttons */
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn {
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid transparent;
+        transition: all 120ms ease-out;
+        text-decoration: none;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn-primary {
+        background: var(--action-primary);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--action-primary-hover);
+      }
+      .btn-secondary {
+        background: #fff;
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+      .btn-secondary:hover {
+        background: var(--bg-surface-raised);
+      }
+      .btn-danger {
+        background: #dc2626;
+        color: #fff;
+      }
+      .btn-danger:hover {
+        background: #b91c1c;
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        background: var(--bg-surface-raised);
+        color: var(--text-primary);
+      }
+
+      /* Touch Target Demo */
+      .touch-target-demo {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: #fff;
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        margin-top: 12px;
+      }
+      .touch-box {
+        width: 48px;
+        height: 48px;
+        border: 1px dashed var(--action-primary);
+        background: #eff6ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .visible-control {
+        width: 32px;
+        height: 32px;
+        background: var(--action-primary);
+        border-radius: 6px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      /* Interactive Comparison Mockups */
+      .mockup-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      @media (max-width: 900px) {
+        .mockup-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .mockup-frame {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+      }
+      .frame-header {
+        background: var(--bg-surface-raised);
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Mobile Job Card */
+      .job-card {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-subtle);
+        transition: background 100ms;
+      }
+      .job-card:hover {
+        background: #f8fafc;
+      }
+      .job-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .job-ref {
+        font-family: 'IBM Plex Sans', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+      .job-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+      .job-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+      .job-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* Desktop Table Mock */
+      .table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 500px;
+      }
+      .data-table th {
+        background: var(--bg-surface-raised);
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        border-bottom: 2px solid var(--border-strong);
+        white-space: nowrap;
+      }
+      .data-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+      .data-table tr:hover td {
+        background: var(--bg-surface-raised);
+      }
+      .data-table .mono {
+        font-family: 'IBM Plex Sans', monospace;
+        font-size: 12px;
+      }
+
+      /* Form Preview */
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: var(--text-primary);
+      }
+      .form-input {
+        width: 100%;
+        height: 42px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-family: inherit;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .form-input:focus {
+        outline: 2px solid var(--action-primary);
+        border-color: var(--action-primary);
+      }
+
+      .signature-well {
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background: #fff;
+        height: 120px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+      }
+      .signature-watermark {
+        color: var(--text-muted);
+        font-size: 12px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="badge-sys">Design System v2.0.1 · Verified</div>
+        <h1>FieldOps — Industrial Precision</h1>
+        <p class="lead">
+          Interactive visual specimen demonstrating verified color contrast,
+          status semantics, 48 logical-unit touch targets, and realistic
+          components.
+        </p>
+      </header>
+
+      <!-- 1. Color Foundations -->
+      <section>
+        <h2>1. Semantic Palette Foundations (Verified Contrast Ratios)</h2>
+        <div class="palette-grid">
+          <div class="color-card">
+            <div class="color-swatch" style="background: #1d4ed8"></div>
+            <div class="color-name">Technical Cobalt</div>
+            <div class="color-meta">#1D4ED8 · 6.70:1 vs White</div>
+          </div>
+          <div class="color-card">
+            <div class="color-swatch" style="background: #0f172a"></div>
+            <div class="color-name">Deep Steel Navy</div>
+            <div class="color-meta">#0F172A · 16.94:1 vs Canvas</div>
+          </div>
+          <div class="color-card">
+            <div class="color-swatch" style="background: #047857"></div>
+            <div class="color-name">Field Emerald</div>
+            <div class="color-meta">#047857 · 5.21:1 vs Emerald-50</div>
+          </div>
+          <div class="color-card">
+            <div class="color-swatch" style="background: #5b21b6"></div>
+            <div class="color-name">Staged Purple</div>
+            <div class="color-meta">#5B21B6 · 8.19:1 vs Purple-50</div>
+          </div>
+          <div class="color-card">
+            <div class="color-swatch" style="background: #92400e"></div>
+            <div class="color-name">Safety Amber</div>
+            <div class="color-meta">#92400E · 6.84:1 vs Amber-50</div>
+          </div>
+          <div class="color-card">
+            <div class="color-swatch" style="background: #b91c1c"></div>
+            <div class="color-name">Critical Crimson</div>
+            <div class="color-meta">#B91C1C · 5.91:1 vs Crimson-50</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Status Badges & Buttons -->
+      <section>
+        <h2>2. Operational Status Hierarchy & Differentiation</h2>
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+          "
+        >
+          <p
+            style="
+              font-size: 13px;
+              color: var(--text-secondary);
+              margin-bottom: -4px;
+            "
+          >
+            <strong>Lifecycle Progression:</strong> Passive/Queued →
+            Travel/Planning → Active On Site → Staged Completion → Customer
+            Sign-off → Closed.
+          </p>
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              align-items: center;
+            "
+          >
+            <span class="status-badge badge-assigned">Assigned</span>
+            <span class="status-badge badge-accepted">Accepted</span>
+            <span class="status-badge badge-enroute">En Route</span>
+            <span class="status-badge badge-onsite">On Site (Active)</span>
+            <span class="status-badge badge-completed">Work Completed</span>
+            <span class="status-badge badge-confirmed">✓ Confirmed</span>
+            <span class="status-badge badge-closed">Closed</span>
+            <span class="status-badge badge-blocked">⚠ isBlocked: Parts</span>
+            <span class="status-badge badge-overdue">✕ Overdue SLA</span>
+            <span class="status-badge badge-cancelled">Cancelled</span>
+          </div>
+
+          <div class="button-row" style="margin-top: 8px">
+            <button class="btn btn-primary">Accept Work Order</button>
+            <button class="btn btn-secondary">View Site Details</button>
+            <button class="btn btn-danger">Cancel Work Order</button>
+            <button class="btn btn-ghost">Dismiss</button>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px">
+            Interactive buttons feature <code>scale(0.97)</code> transition for
+            instant <strong>visual press feedback</strong> on touch and click.
+            Native haptics (via <code>expo-haptics</code>) are kept separate and
+            optional.
+          </p>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px">
+            <strong>Semantic Restraint Note:</strong> Staged Purple
+            (<code>#5B21B6</code>) is strictly a low-frequency status badge for
+            <em>Work Completed</em> (awaiting sign-off). It is never applied to
+            action buttons, navigation, or brand surfaces.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. Touch Target Specification Demo -->
+      <section>
+        <h2>3. Mobile Touch Target Architecture (48 Logical Units)</h2>
+        <div class="touch-target-demo">
+          <div class="touch-box">
+            <div class="visible-control">✕</div>
+          </div>
+          <div>
+            <div style="font-weight: 600; font-size: 14px">
+              Interactive Hit Area vs. Visible Control
+            </div>
+            <div style="font-size: 13px; color: var(--text-secondary)">
+              The dashed blue boundary is the
+              <strong>48×48 logical unit hit target</strong> (iOS points /
+              Android dp). The solid cobalt square is the visible 32×32 unit
+              control. Technicians wearing work gloves reliably tap the hit box
+              without visual bloat.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Mockups & Components -->
+      <section>
+        <h2>4. Realistic Product Component Previews</h2>
+        <div class="mockup-grid">
+          <!-- Mobile View Card -->
+          <div class="mockup-frame">
+            <div class="frame-header">
+              <span>Mobile Technician Agenda (src/)</span>
+              <span>Today · 11 Oct</span>
+            </div>
+            <div class="job-card">
+              <div class="job-top">
+                <span class="job-ref">WO-1048</span>
+                <span class="status-badge badge-onsite">On Site</span>
+              </div>
+              <div class="job-title">Inspect circulation pump leakage</div>
+              <div class="job-meta">
+                <span>📍 North Depot · P-07</span>
+                <span>🕒 Due 10:30</span>
+              </div>
+            </div>
+            <div class="job-card">
+              <div class="job-top">
+                <span class="job-ref">WO-1049</span>
+                <span class="status-badge badge-blocked"
+                  >⚠ Blocked: Access</span
+                >
+              </div>
+              <div class="job-title">Refrigeration control panel overhaul</div>
+              <div class="job-meta">
+                <span>📍 Cold Storage #2</span>
+                <span>🕒 Due 14:00</span>
+              </div>
+            </div>
+            <div class="job-card">
+              <div class="job-top">
+                <span class="job-ref">WO-1050</span>
+                <span class="status-badge badge-completed">Work Completed</span>
+              </div>
+              <div class="job-title">Compressor AC-02 service audit</div>
+              <div class="job-meta">
+                <span>📍 East Harbour</span>
+                <span>🕒 Awaiting Customer Sign-off</span>
+              </div>
+            </div>
+            <div class="job-card">
+              <div class="job-top">
+                <span class="job-ref">WO-1051</span>
+                <span class="status-badge badge-cancelled">Cancelled</span>
+              </div>
+              <div class="job-title">Emergency boiler sensor reset</div>
+              <div class="job-meta">
+                <span>📍 Metro Plant</span>
+                <span>🕒 Voided by Dispatcher</span>
+              </div>
+            </div>
+            <div style="padding: 16px; background: var(--bg-surface-raised)">
+              <button
+                class="btn btn-primary"
+                style="width: 100%; justify-content: center; height: 48px"
+              >
+                Review & Complete Work (48pt Touch Target)
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop View Table -->
+          <div class="mockup-frame">
+            <div class="frame-header">
+              <span>Desktop Operations Command Center (web/)</span>
+              <span>Multi-Column Data Table</span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Job #</th>
+                    <th>Work Order Title</th>
+                    <th>Status</th>
+                    <th>Technician</th>
+                    <th>Due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">WO-1048</td>
+                    <td><strong>Circulation pump inspection</strong></td>
+                    <td>
+                      <span class="status-badge badge-onsite">On Site</span>
+                    </td>
+                    <td>Amina Bello</td>
+                    <td class="mono">10:30</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-1049</td>
+                    <td><strong>Control panel repair</strong></td>
+                    <td>
+                      <span class="status-badge badge-blocked">⚠ Blocked</span>
+                    </td>
+                    <td>Chidi Okafor</td>
+                    <td class="mono">14:00</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-1050</td>
+                    <td><strong>Compressor AC-02 audit</strong></td>
+                    <td>
+                      <span class="status-badge badge-completed"
+                        >Work Completed</span
+                      >
+                    </td>
+                    <td>Amina Bello</td>
+                    <td class="mono">12:00</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-1051</td>
+                    <td><strong>Emergency boiler reset</strong></td>
+                    <td>
+                      <span class="status-badge badge-cancelled"
+                        >Cancelled</span
+                      >
+                    </td>
+                    <td>Chidi Okafor</td>
+                    <td class="mono">Voided</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-1052</td>
+                    <td><strong>HVAC compressor seal check</strong></td>
+                    <td>
+                      <span class="status-badge badge-overdue"
+                        >✕ Overdue SLA</span
+                      >
+                    </td>
+                    <td>Chidi Okafor</td>
+                    <td class="mono">Yesterday</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              style="
+                padding: 16px;
+                border-top: 1px solid var(--border-subtle);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+              "
+            >
+              <span style="font-size: 12px; color: var(--text-muted)"
+                >Showing 5 of 42 active work orders</span
+              >
+              <button
+                class="btn btn-secondary"
+                style="font-size: 12px; padding: 6px 12px"
+              >
+                Export Table (CSV)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Sign-Off Surface Specimen -->
+      <section>
+        <h2>5. Customer Sign-Off & Verification Surface Specimen</h2>
+        <div
+          style="
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 24px;
+            max-width: 600px;
+          "
+        >
+          <div class="form-group">
+            <label class="form-label">Customer Printed Name *</label>
+            <input
+              type="text"
+              class="form-input"
+              value="Marcus Vance"
+              readonly
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Signer Role / Relationship to Site *</label
+            >
+            <input
+              type="text"
+              class="form-input"
+              value="Facility Chief Engineer"
+              readonly
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Digital Signature</label>
+            <div class="signature-well">
+              <svg
+                width="240"
+                height="70"
+                viewBox="0 0 240 70"
+                fill="none"
+                stroke="#0F172A"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M 20 45 Q 40 15, 60 40 T 100 35 T 140 50 Q 170 10, 190 40 T 220 30"
+                />
+              </svg>
+            </div>
+            <span style="font-size: 11px; color: var(--text-muted)"
+              >Timestamp: 2026-10-11 11:42:18 UTC · Verified on FieldOps
+              Mobile</span
+            >
+          </div>
+          <button
+            class="btn btn-primary"
+            style="width: 100%; justify-content: center; height: 48px"
+          >
+            Confirm & Finalize Work
+          </button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

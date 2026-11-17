@@ -15,11 +15,7 @@ export function Brand({
 }) {
   const asset = logoSource ? Image.resolveAssetSource(logoSource) : null;
   return (
-    <View
-      style={styles.brand}
-      accessible
-      accessibilityLabel="FieldOps"
-    >
+    <View style={styles.brand} accessible accessibilityLabel="FieldOps">
       {asset && (
         <Image
           source={logoSource!}

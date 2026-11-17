@@ -34,7 +34,7 @@ export function AssociatedWorkOrders({
           site={site}
           asset={
             assets.find((asset) => asset.id === job.assetId)?.reference ??
-            'Asset unavailable'
+            (job.assetId ? 'Asset unavailable' : 'General site service')
           }
           due={dueLabel(job.dueAt, timezone)}
           onPress={() =>

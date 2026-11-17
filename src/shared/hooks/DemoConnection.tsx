@@ -29,9 +29,7 @@ export function ConnectionBanner() {
   return mode === 'normal' ? null : (
     <View style={{ gap: spacing.sm }}>
       <Notice>
-        {mode === 'offline'
-          ? 'Offline preview'
-          : 'Service error preview'}
+        {mode === 'offline' ? 'Offline preview' : 'Service error preview'}
       </Notice>
       {!['/sync-status', '/sign-in', '/organizations', '/'].includes(
         pathname,

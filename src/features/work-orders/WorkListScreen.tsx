@@ -1,5 +1,11 @@
 import { useCallback, useState } from 'react';
-import { FlatList, View, RefreshControl, StyleSheet, Pressable } from 'react-native';
+import {
+  FlatList,
+  View,
+  RefreshControl,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { router } from 'expo-router';
 import { ScreenShell } from '@/shared/layouts/ScreenShell';
 import { Text } from '@/shared/ui/Text';
@@ -38,7 +44,9 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
         items.map(async (s) => ({
           ...s,
           site: await technicianService.getSite(scope, s.workOrder.siteId),
-          asset: await technicianService.getAsset(scope, s.workOrder.assetId),
+          asset: s.workOrder.assetId
+            ? await technicianService.getAsset(scope, s.workOrder.assetId)
+            : null,
         })),
       );
     }, [m.organizationId, m.technicianId]),
@@ -47,6 +55,7 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
   const records = (data ?? [])
     .filter(
       (s) =>
+        s.workOrder.status !== 'Draft' &&
         (!filter || s.workOrder.status === filter) &&
         (!today || agendaGroup(s.workOrder, fixtureClock, m.timezone) !== null),
     )
@@ -54,7 +63,13 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
       (a.workOrder.dueAt ?? '9999').localeCompare(b.workOrder.dueAt ?? '9999'),
     );
 
-  const statuses = [...new Set((data ?? []).map((s) => s.workOrder.status))];
+  const statuses = [
+    ...new Set(
+      (data ?? [])
+        .map((s) => s.workOrder.status)
+        .filter((st) => st !== 'Draft'),
+    ),
+  ];
 
   return (
     <ScreenShell tabScreen>
@@ -72,7 +87,7 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
             tintColor={colors.accent}
           />
         }
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 104 }}
         ListHeaderComponent={
           <View style={styles.header}>
             {/* Compact workspace context */}
@@ -95,7 +110,11 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
             </View>
 
             {/* Screen title */}
-            <Text variant="title" accessibilityRole="header" style={styles.screenTitle}>
+            <Text
+              variant="title"
+              accessibilityRole="header"
+              style={styles.screenTitle}
+            >
               {today ? 'Today' : 'Work orders'}
             </Text>
 
@@ -202,7 +221,11 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                     accessibilityRole="header"
                     style={styles.groupLabel}
                   >
-                    {agendaGroup(item.workOrder, fixtureClock, m.timezone)?.toUpperCase()}
+                    {agendaGroup(
+                      item.workOrder,
+                      fixtureClock,
+                      m.timezone,
+                    )?.toUpperCase()}
                   </Text>
                   <View style={styles.groupCount}>
                     <Text variant="label" style={styles.groupCountText}>
@@ -214,7 +237,11 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                               fixtureClock,
                               m.timezone,
                             ) ===
-                            agendaGroup(item.workOrder, fixtureClock, m.timezone),
+                            agendaGroup(
+                              item.workOrder,
+                              fixtureClock,
+                              m.timezone,
+                            ),
                         ).length
                       }
                     </Text>
@@ -224,7 +251,12 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
             <JobRow
               job={item.workOrder}
               site={item.site?.name ?? 'Site unavailable'}
-              asset={item.asset?.reference ?? 'Asset unavailable'}
+              asset={
+                item.asset?.reference ??
+                (item.workOrder.assetId
+                  ? 'Asset unavailable'
+                  : 'General site service')
+              }
               due={dueLabel(item.workOrder.dueAt, m.timezone)}
               onPress={() =>
                 router.push({

@@ -78,27 +78,42 @@ export function ChecklistInput({
         <Field
           label="Response"
           multiline
+          maxLength={item.maxLength}
           value={response?.type === 'text' ? response.value : ''}
           onChangeText={(value) =>
             onChange({ itemId: item.id, type: 'text', value })
           }
         />
       ) : (
-        <Field
-          label={`Value${item.unit ? ` (${item.unit})` : ''}`}
-          keyboardType="numbers-and-punctuation"
-          value={raw}
-          onChangeText={(value) =>
-            onChange(
-              {
-                itemId: item.id,
-                type: 'numeric',
-                value: value.trim() === '' ? null : Number(value),
-              },
-              value,
-            )
-          }
-        />
+        <View style={{ gap: spacing.xs }}>
+          <Field
+            label={`Value${item.unit ? ` (${item.unit})` : ''}`}
+            keyboardType="numeric"
+            value={raw}
+            onChangeText={(value) =>
+              onChange(
+                {
+                  itemId: item.id,
+                  type: 'numeric',
+                  value: value.trim() === '' ? null : Number(value),
+                },
+                value,
+              )
+            }
+          />
+          {item.min !== undefined || item.max !== undefined ? (
+            <Text variant="metadata" style={{ color: colors.inkMuted }}>
+              Expected range:{' '}
+              {[
+                item.min !== undefined ? `min ${item.min}` : null,
+                item.max !== undefined ? `max ${item.max}` : null,
+              ]
+                .filter(Boolean)
+                .join(', ')}
+              {item.unit ? ` ${item.unit}` : ''}
+            </Text>
+          ) : null}
+        </View>
       )}
 
       {error ? (
@@ -162,8 +177,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentButtonSelected: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   segmentText: {
     color: colors.ink,

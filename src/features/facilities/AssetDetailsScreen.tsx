@@ -103,7 +103,9 @@ export function AssetDetailsScreen({ id }: { id: string }) {
                     {new Intl.DateTimeFormat('en-GB', {
                       timeZone: timezone,
                       dateStyle: 'medium',
-                    }).format(new Date(record.servicedAt)).toUpperCase()}
+                    })
+                      .format(new Date(record.servicedAt))
+                      .toUpperCase()}
                   </Text>
                   <Text variant="body" style={styles.historySummary}>
                     {record.summary}

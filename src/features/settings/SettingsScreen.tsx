@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/Operational';
 import { useSession, useWorkspace } from '../auth/SessionProvider';
 import { useWorkspaceScope } from '../auth/useWorkspaceScope';
-import { mobileSupportService } from '@/services';
+import { mobileSupportService, localCommands } from '@/services';
 import { useResource } from '@/shared/hooks/useResource';
 import { useDemoConnection } from '@/shared/hooks/DemoConnection';
 import type { NotificationFilter } from '../notifications/model';
@@ -44,29 +44,33 @@ export function SettingsScreen() {
     }
   };
 
-  const confirmSignOut = () =>
-    Alert.alert(
-      'Sign out?',
-      'Session drafts, photo references, signatures, notification read states and preferences will be cleared.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign out',
-          style: 'destructive',
-          onPress: () => {
-            setBusy(true);
-            void signOut()
-              .then(() => setMode('normal'))
-              .catch((e: unknown) => {
-                setMessage(
-                  e instanceof Error ? e.message : 'Unable to sign out.',
-                );
-                setBusy(false);
-              });
-          },
+  const confirmSignOut = () => {
+    const unsubmittedDrafts = localCommands.listDrafts(scope);
+    const unsubmittedCount = unsubmittedDrafts.length;
+    const alertMessage =
+      unsubmittedCount > 0
+        ? `You have ${unsubmittedCount} unsubmitted work order draft(s). Drafts will remain safely preserved on this device under your account, but have not yet been synchronized with the dispatch office. Are you sure you want to sign out?`
+        : 'Session view states and notification read indicators will be reset. Are you sure you want to sign out?';
+
+    Alert.alert('Sign out?', alertMessage, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign out',
+        style: 'destructive',
+        onPress: () => {
+          setBusy(true);
+          void signOut()
+            .then(() => setMode('normal'))
+            .catch((e: unknown) => {
+              setMessage(
+                e instanceof Error ? e.message : 'Unable to sign out.',
+              );
+              setBusy(false);
+            });
         },
-      ],
-    );
+      },
+    ]);
+  };
 
   return (
     <Page title="Settings" back>
@@ -76,7 +80,8 @@ export function SettingsScreen() {
             Default notification view
           </Text>
           <Text variant="metadata" style={{ color: colors.inkSecondary }}>
-            Choose which notifications are displayed when opening the notifications tab.
+            Choose which notifications are displayed when opening the
+            notifications tab.
           </Text>
 
           {loading && <StatePanel title="Loading preferences…" busy />}
@@ -162,7 +167,8 @@ export function SettingsScreen() {
       <Section title="SESSION MANAGEMENT">
         <View style={styles.sessionBlock}>
           <Text variant="metadata" style={{ color: colors.inkSecondary }}>
-            Signing out will clear local session drafts, cached photos, and authentication state on this device.
+            Signing out will clear local session drafts, cached photos, and
+            authentication state on this device.
           </Text>
           <Button
             label="Sign out"

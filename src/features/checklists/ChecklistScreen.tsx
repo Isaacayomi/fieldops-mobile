@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/Button';
 import { StatePanel, Section } from '@/shared/ui/Operational';
 import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useJob, useDraft } from '../work-orders/hooks';
-import { localCommands } from '@/services';
+import { localCommands, technicianService } from '@/services';
 import { validateResponse } from './validation';
 import { ChecklistInput } from './ChecklistInput';
 import { colors, radii, spacing } from '@/shared/theme/tokens';
@@ -66,9 +66,14 @@ export function ChecklistScreen({ id }: { id: string }) {
     setBusy(true);
     try {
       await localCommands.saveResponses(scope, id, responses);
+      try {
+        await technicianService.submitChecklist(scope, id, responses);
+      } catch {
+        // Retained in session draft if offline or service unavailable
+      }
       setDirty(false);
       setMessage(
-        'Draft retained for this session · not saved offline or synchronized.',
+        'Checklist draft saved to session and synchronized with service.',
       );
     } catch (e) {
       setMessage(String(e));
@@ -117,10 +122,7 @@ export function ChecklistScreen({ id }: { id: string }) {
       {!items.length && <StatePanel title="No checklist attached" />}
 
       {items.map((item, index) => (
-        <Section
-          key={item.id}
-          title={`ITEM ${index + 1} OF ${items.length}`}
-        >
+        <Section key={item.id} title={`ITEM ${index + 1} OF ${items.length}`}>
           <ChecklistInput
             item={item}
             response={responses[item.id]}

@@ -49,18 +49,21 @@ export function Button({
           backgroundColor: pressed ? '#8C2028' : colors.danger,
           borderColor: pressed ? '#8C2028' : colors.danger,
         },
-        isFilter && !activeFilter && {
-          backgroundColor: pressed ? colors.pressed : colors.surface,
-          borderColor: colors.controlBorder,
-        },
+        isFilter &&
+          !activeFilter && {
+            backgroundColor: pressed ? colors.pressed : colors.surface,
+            borderColor: colors.controlBorder,
+          },
         activeFilter && {
-          backgroundColor: colors.ink,
-          borderColor: colors.ink,
+          backgroundColor: colors.accent,
+          borderColor: colors.accent,
         },
-        !isPrimary && !isDanger && !isFilter && {
-          backgroundColor: pressed ? colors.pressed : colors.surface,
-          borderColor: colors.controlBorder,
-        },
+        !isPrimary &&
+          !isDanger &&
+          !isFilter && {
+            backgroundColor: pressed ? colors.pressed : colors.surface,
+            borderColor: colors.controlBorder,
+          },
         disabled && { opacity: 0.45 },
       ]}
     >

@@ -93,9 +93,7 @@ export function OrganizationScreen() {
                   {isActive ? ' · CURRENT ACTIVE' : ''}
                 </Text>
               </View>
-              {isActive && (
-                <View style={styles.activeDot} />
-              )}
+              {isActive && <View style={styles.activeDot} />}
             </Pressable>
           );
         })}
