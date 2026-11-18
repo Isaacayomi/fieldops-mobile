@@ -19,7 +19,12 @@ test('execution destinations survive Router conversion while the old reserved sc
     params: { id: 'wo-1048', screen: 'completion' },
   });
   assert.equal(broken.params.screen, undefined);
-  for (const task of ['checklist', 'evidence', 'completion'] as const) {
+  for (const task of [
+    'checklist',
+    'evidence',
+    'completion',
+    'en-route',
+  ] as const) {
     const href = executionHref('wo-1048', task);
     assert.equal(resolveHref(href), `/jobs/wo-1048/${task}`);
     const payload = getPayloadFromStateRoute({
@@ -93,7 +98,7 @@ test('selected job context and retained drafts agree across completion, checklis
       'site-north',
     );
     assert.equal(
-      (await reads.getAsset(scope, job.workOrder.assetId))?.id,
+      (await reads.getAsset(scope, job.workOrder.assetId!))?.id,
       'asset-pump',
     );
   }
