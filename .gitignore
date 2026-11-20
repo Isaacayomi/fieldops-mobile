@@ -1,8 +1,10 @@
 node_modules/
 .expo/
 dist/
+.next/
 coverage/
-docs/
+docs/*
+!docs/design-system/
 licenses/
 /UI UX Principle.md
 *.tsbuildinfo
