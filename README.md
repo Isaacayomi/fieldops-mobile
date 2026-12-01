@@ -18,3 +18,9 @@ Implemented surfaces: Sign In, Organization Selection, Today, Work Orders, job d
 All authentication and operational services are mocks. Checklist/note/photo/signature interactions retain session drafts only. Lifecycle changes, customer confirmation, durable offline storage, uploads, push notifications and backend authorization are not connected. Completion commands remain disabled pending approved business rules.
 
 See [AGENTS.md](AGENTS.md) for architecture and constraints, [screen specifications](docs/SCREEN_SPECIFICATIONS.md) for workflows, and [implementation notes](docs/IMPLEMENTATION_NOTES.md) for validation and remaining decisions.
+
+## Backend API (`fieldops-api`)
+
+`fieldops` (Expo mobile) is designed to connect to the standalone `fieldops-api` Express/PostgreSQL service:
+- **Local API URL**: `http://localhost:4000` (or your machine's LAN IP when testing on a physical device; Swagger UI at `/docs`).
+- **Environment**: Configure `EXPO_PUBLIC_API_URL` to point to `fieldops-api`. Do **not** store `JWT_ACCESS_SECRET` or `JWT_REFRESH_SECRET` in the mobile app—only `fieldops-api` signs and verifies JWTs.
