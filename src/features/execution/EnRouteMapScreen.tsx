@@ -40,9 +40,118 @@ export function EnRouteMapScreen({ id }: EnRouteMapScreenProps) {
     operationalNotes: string | null;
   }>({ contactName: null, operationalNotes: null });
 
+  const [geocodedDestination, setGeocodedDestination] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
+
   const routingProvider = useMemo(() => new OsrmRoutingProvider(), []);
 
-  // Destination site coordinates from existing data
+  // Geocode site address when backend site lacks explicit coordinates
+  useEffect(() => {
+    let active = true;
+    const site = data?.site;
+    if (
+      !site ||
+      (typeof site.latitude === 'number' &&
+        typeof site.longitude === 'number' &&
+        Number.isFinite(site.latitude) &&
+        Number.isFinite(site.longitude))
+    ) {
+      setGeocodedDestination(null);
+      setIsGeocoding(false);
+      return;
+    }
+
+    const rawAddress = site.address?.trim();
+    if (!rawAddress) {
+      setGeocodedDestination(null);
+      setIsGeocoding(false);
+      return;
+    }
+
+    const parts = rawAddress
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const candidates = [rawAddress];
+    if (parts.length > 2) {
+      candidates.push(parts.slice(-3).join(', '));
+      candidates.push(parts.slice(-2).join(', '));
+    }
+
+    setIsGeocoding(true);
+    void (async () => {
+      for (const query of candidates) {
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`,
+            {
+              headers: {
+                Accept: 'application/json',
+                'User-Agent': 'FieldOps-Mobile/1.0 (dispatch@fieldops.app)',
+              },
+            },
+          );
+          if (res.ok) {
+            const results = (await res.json()) as Array<{
+              lat?: string;
+              lon?: string;
+            }>;
+            const first = results[0];
+            const lat = first?.lat ? Number(first.lat) : NaN;
+            const lon = first?.lon ? Number(first.lon) : NaN;
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              if (active) {
+                setGeocodedDestination({ latitude: lat, longitude: lon });
+                setIsGeocoding(false);
+              }
+              return;
+            }
+          }
+        } catch {
+          // Try Photon fallback
+        }
+
+        try {
+          const photonRes = await fetch(
+            `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(query)}`,
+            { headers: { Accept: 'application/json' } },
+          );
+          if (photonRes.ok) {
+            const photon = (await photonRes.json()) as {
+              features?: Array<{
+                geometry?: { coordinates?: [number, number] };
+              }>;
+            };
+            const coords = photon.features?.[0]?.geometry?.coordinates;
+            const lon = coords && typeof coords[0] === 'number' ? coords[0] : NaN;
+            const lat = coords && typeof coords[1] === 'number' ? coords[1] : NaN;
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              if (active) {
+                setGeocodedDestination({ latitude: lat, longitude: lon });
+                setIsGeocoding(false);
+              }
+              return;
+            }
+          }
+        } catch {
+          // Try next candidate
+        }
+      }
+      if (active) {
+        setGeocodedDestination(null);
+        setIsGeocoding(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [data?.site]);
+
+  // Destination site coordinates from existing data or geocoded address
   const destination = useMemo(() => {
     if (
       data?.site &&
@@ -56,8 +165,8 @@ export function EnRouteMapScreen({ id }: EnRouteMapScreenProps) {
         longitude: data.site.longitude,
       };
     }
-    return null;
-  }, [data]);
+    return geocodedDestination;
+  }, [data, geocodedDestination]);
 
   // Calculate real road route when both points are available
   useEffect(() => {
@@ -240,7 +349,7 @@ export function EnRouteMapScreen({ id }: EnRouteMapScreenProps) {
       )}
 
       {/* Missing Site Coordinates Warning */}
-      {!destination && (
+      {!destination && !isGeocoding && (
         <View style={styles.warningBanner}>
           <Text style={styles.warningText}>
             Site coordinates unavailable for this location. Use external

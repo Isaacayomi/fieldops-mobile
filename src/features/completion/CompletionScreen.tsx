@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
+import { useToast } from '@/shared/ui/ToastProvider';
 import { Section, ActionRow, StatePanel } from '@/shared/ui/Operational';
 import { useJob, useDraft } from '../work-orders/hooks';
 import { executionHref } from '../work-orders/navigation';
@@ -17,6 +18,7 @@ import { colors, radii, spacing } from '@/shared/theme/tokens';
 export function CompletionScreen({ id }: { id: string }) {
   const { data, loading, error, retry } = useJob(id);
   const { draft, scope } = useDraft(id);
+  const toast = useToast();
 
   const [signing, setSigning] = useState(false);
   const [customerUnavailable, setCustomerUnavailable] = useState(false);
@@ -71,8 +73,11 @@ export function CompletionScreen({ id }: { id: string }) {
       setCompletionMessage(
         'Work marked completed. Proceed with customer acknowledgement below.',
       );
+      toast.success('Work marked completed');
     } catch (err: any) {
-      setCompletionMessage(err.message || 'Failed to complete work order.');
+      const msg = err.message || 'Failed to complete work order.';
+      setCompletionMessage(msg);
+      toast.error(msg);
     } finally {
       setCompleting(false);
     }
@@ -88,13 +93,23 @@ export function CompletionScreen({ id }: { id: string }) {
     await localCommands.saveSignature(scope, id, paths);
     try {
       await technicianService.submitSignature(scope, id, name, role, svg);
-    } catch {
-      // In offline/mock mode, localCommands retains the signature
+      if (job.status === 'Work completed') {
+        await technicianService.updateStatus(scope, id, 'Customer confirmed');
+      }
+      setSignerInfo({ name, role });
+      setSignatureSaved(true);
+      setSigning(false);
+      setCompletionMessage(
+        'Customer signature recorded and work order confirmed.',
+      );
+      toast.success('Customer signature recorded');
+      await retry();
+    } catch (err: any) {
+      const msg =
+        err?.message || 'Unable to submit customer signature to server.';
+      setCompletionMessage(msg);
+      toast.error(msg);
     }
-    setSignerInfo({ name, role });
-    setSignatureSaved(true);
-    setSigning(false);
-    await retry();
   };
 
   return (

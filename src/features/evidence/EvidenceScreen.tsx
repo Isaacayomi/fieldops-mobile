@@ -5,6 +5,7 @@ import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
+import { useToast } from '@/shared/ui/ToastProvider';
 import { Section, StatePanel } from '@/shared/ui/Operational';
 import { useJob, useDraft } from '../work-orders/hooks';
 import { localCommands, technicianService } from '@/services';
@@ -76,6 +77,7 @@ async function readAssetBytes(
 export function EvidenceScreen({ id }: { id: string }) {
   const { data, loading, error, retry } = useJob(id);
   const { draft, scope } = useDraft(id);
+  const toast = useToast();
   const [context, setContext] = useState<'Before' | 'After'>('Before');
   const [capture, setCapture] = useState(false);
   const [preview, setPreview] = useState<{
@@ -191,15 +193,16 @@ export function EvidenceScreen({ id }: { id: string }) {
             fileData: stagedDoc.base64,
           },
         );
+        toast.success(`${stagedDoc.context} PDF document uploaded`);
       } catch {
-        // Retained in persistent local draft if offline
+        toast.info('PDF saved locally (will sync when online)');
       }
 
       setStagedDoc(null);
     } catch (err: any) {
-      setPickerError(
-        `Failed to submit document: ${err.message || 'Unknown error'}`,
-      );
+      const msg = `Failed to submit document: ${err.message || 'Unknown error'}`;
+      setPickerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -232,8 +235,9 @@ export function EvidenceScreen({ id }: { id: string }) {
                   uri,
                   `${context} evidence photo`,
                 );
+                toast.success(`${context} photo uploaded`);
               } catch {
-                // Kept in persistent draft if offline
+                toast.info('Photo saved locally');
               }
               setCapture(false);
             }}
