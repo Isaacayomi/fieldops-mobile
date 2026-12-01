@@ -81,10 +81,34 @@ test('MobileBackendClient silently refreshes expired token on 401 and retries', 
   assert.equal(attempt, 2);
 });
 
-test('HttpAuthService signs in, restores session from AsyncStorage, switches org, and signs out', async () => {
+test('HttpAuthService registers, signs in, restores session from AsyncStorage, switches org, and signs out', async () => {
   const storage = createMemoryStorage();
   const mockFetch: typeof fetch = async (input) => {
     const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/auth/register')) {
+      return new Response(
+        JSON.stringify({
+          user: {
+            id: 'user-new',
+            email: 'new@fieldops.test',
+            firstName: 'Ada',
+            lastName: 'Lovelace',
+          },
+          organization: {
+            id: 'org-new',
+            name: 'Ada Ops',
+            slug: 'ada-ops-123',
+          },
+          role: 'OWNER',
+          tokens: {
+            accessToken: 'acc-reg',
+            refreshToken: 'ref-reg',
+            expiresIn: 900,
+          },
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
     if (url.endsWith('/auth/login')) {
       return new Response(
         JSON.stringify({
@@ -156,6 +180,16 @@ test('HttpAuthService signs in, restores session from AsyncStorage, switches org
     storage,
   });
   const auth = new HttpAuthService(client);
+
+  const registered = await auth.signUp({
+    email: 'new@fieldops.test',
+    password: 'Password123!',
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    organizationName: 'Ada Ops',
+  });
+  assert.equal(registered.user.name, 'Ada Lovelace');
+  assert.equal(registered.activeOrganizationId, 'org-new');
 
   const session = await auth.signIn('tech@fieldops.test', 'Password123!');
   assert.equal(session.user.name, 'Amina Bello');

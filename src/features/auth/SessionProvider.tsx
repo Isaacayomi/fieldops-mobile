@@ -8,12 +8,14 @@ import {
 import type { Session } from './model';
 import { activeMembership } from './model';
 import { authService, localCommands, mobileSupportService } from '@/services';
+import type { SignUpInput } from '@/services/contracts/AuthService';
 type SessionContextValue = {
   session: Session | null;
   ready: boolean;
   error: string;
   retry: () => void;
   signIn: (email: string, password: string) => Promise<void>;
+  signUp: (input: SignUpInput) => Promise<void>;
   selectOrganization: (id: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -52,6 +54,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
         },
         signIn: async (email, password) => {
           setSession(await authService.signIn(email, password));
+        },
+        signUp: async (input) => {
+          setSession(await authService.signUp(input));
         },
         selectOrganization: async (id) => {
           setSession(await authService.selectOrganization(id));

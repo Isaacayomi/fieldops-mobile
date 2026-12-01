@@ -5,14 +5,17 @@ import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Field } from '@/shared/ui/Field';
 import { Button } from '@/shared/ui/Button';
-import { demoAccount } from '@/services/mock/authFixtures';
 import { useSession } from './SessionProvider';
 import { entryDestination } from './model';
 import { AuthHeader } from './components/AuthHeader';
 import { colors, spacing } from '@/shared/theme/tokens';
 
 export function SignInScreen() {
-  const { signIn, session } = useSession();
+  const { signIn, signUp, session } = useSession();
+  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [organizationName, setOrganizationName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,19 +23,51 @@ export function SignInScreen() {
 
   if (session) return <Redirect href={entryDestination(session)} />;
 
+  const isSignUp = mode === 'sign-up';
+
   const submit = async () => {
     if (busy) return;
-    if (!email.trim() || !password) {
+    if (isSignUp) {
+      if (
+        !firstName.trim() ||
+        !lastName.trim() ||
+        !organizationName.trim() ||
+        !email.trim() ||
+        !password
+      ) {
+        setError('Fill in all required fields to create your account.');
+        return;
+      }
+      if (password.length < 8) {
+        setError('Use a password with at least 8 characters.');
+        return;
+      }
+    } else if (!email.trim() || !password) {
       setError('Enter your email and password.');
       return;
     }
+
     setBusy(true);
     setError('');
     try {
-      await signIn(email, password);
+      if (isSignUp) {
+        await signUp({
+          firstName,
+          lastName,
+          organizationName,
+          email,
+          password,
+        });
+      } else {
+        await signIn(email, password);
+      }
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : 'Unable to sign in. Try again.',
+        e instanceof Error
+          ? e.message
+          : isSignUp
+            ? 'Unable to create your account. Try again.'
+            : 'Unable to sign in. Try again.',
       );
     } finally {
       setBusy(false);
@@ -40,9 +75,39 @@ export function SignInScreen() {
   };
 
   return (
-    <Page title="Sign in" header={<AuthHeader />}>
-      {/* Credential form — no card wrapping, fields sit directly on the surface */}
+    <Page
+      title={isSignUp ? 'Create account' : 'Sign in'}
+      header={<AuthHeader />}
+    >
       <View style={styles.form}>
+        {isSignUp && (
+          <>
+            <Field
+              label="First name"
+              value={firstName}
+              onChangeText={setFirstName}
+              autoCapitalize="words"
+              autoComplete="given-name"
+              editable={!busy}
+            />
+            <Field
+              label="Last name"
+              value={lastName}
+              onChangeText={setLastName}
+              autoCapitalize="words"
+              autoComplete="family-name"
+              editable={!busy}
+            />
+            <Field
+              label="Organization name"
+              value={organizationName}
+              onChangeText={setOrganizationName}
+              autoCapitalize="words"
+              autoComplete="organization"
+              editable={!busy}
+            />
+          </>
+        )}
         <Field
           label="Email address"
           value={email}
@@ -58,7 +123,7 @@ export function SignInScreen() {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
-          autoComplete="current-password"
+          autoComplete={isSignUp ? 'new-password' : 'current-password'}
           editable={!busy}
           onSubmitEditing={() => void submit()}
         />
@@ -71,24 +136,24 @@ export function SignInScreen() {
             {error}
           </Text>
         ) : null}
-        <Button label="Sign in" busy={busy} onPress={() => void submit()} />
-      </View>
-
-      {/* Divider */}
-      <View style={styles.divider}>
-        <View style={styles.dividerLine} />
-        <Text variant="label" style={styles.dividerText}>
-          OR
-        </Text>
-        <View style={styles.dividerLine} />
+        <Button
+          label={isSignUp ? 'Create account' : 'Sign in'}
+          busy={busy}
+          onPress={() => void submit()}
+        />
       </View>
 
       <Button
-        label="Use demo technician account"
+        label={
+          isSignUp
+            ? 'Already have an account? Sign in'
+            : 'Create an account'
+        }
         variant="secondary"
+        disabled={busy}
         onPress={() => {
-          setEmail(demoAccount.email);
-          setPassword(demoAccount.password);
+          setMode(isSignUp ? 'sign-in' : 'sign-up');
+          setError('');
         }}
       />
     </Page>
@@ -98,20 +163,5 @@ export function SignInScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
-  },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginVertical: spacing.xs,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  dividerText: {
-    color: colors.inkMuted,
-    letterSpacing: 1,
   },
 });

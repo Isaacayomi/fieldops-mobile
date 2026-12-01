@@ -388,6 +388,28 @@ export class MobileBackendClient {
 
   // --- Auth ---
 
+  public async register(input: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    organizationName: string;
+  }) {
+    const data = await this.request<{
+      user: BackendUser;
+      organization: { id: string; name: string; slug: string };
+      role: BackendMembershipRole;
+      tokens: AuthTokens;
+    }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(input),
+      skipAuth: true,
+    });
+    await this.setTokens(data.tokens);
+    await this.setOrganizationId(data.organization.id);
+    return data;
+  }
+
   public async login(email: string, password: string) {
     const data = await this.request<{
       user: BackendUser;

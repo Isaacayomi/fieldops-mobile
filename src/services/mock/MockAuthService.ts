@@ -1,4 +1,4 @@
-import type { AuthService } from '../contracts/AuthService';
+import type { AuthService, SignUpInput } from '../contracts/AuthService';
 import type { Session } from '../../features/auth/model';
 import { demoAccount, demoSession } from './authFixtures';
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -7,6 +7,28 @@ export class MockAuthService implements AuthService {
   async restore() {
     return copy(this.session);
   }
+  async signUp(input: SignUpInput): Promise<Session> {
+    const orgId = `org-${Date.now()}`;
+    this.session = {
+      user: {
+        id: `user-${Date.now()}`,
+        name: `${input.firstName.trim()} ${input.lastName.trim()}`.trim(),
+        email: input.email.trim().toLowerCase(),
+      },
+      memberships: [
+        {
+          organizationId: orgId,
+          organizationName: input.organizationName.trim(),
+          timezone: 'UTC',
+          technicianId: `tech-${Date.now()}`,
+          role: 'owner',
+        },
+      ],
+      activeOrganizationId: orgId,
+    };
+    return copy(this.session);
+  }
+
   async signIn(email: string, password: string) {
     if (
       email.trim().toLowerCase() !== demoAccount.email ||

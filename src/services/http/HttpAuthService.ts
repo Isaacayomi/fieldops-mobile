@@ -1,6 +1,6 @@
 import type { Membership, Session } from '../../features/auth/model';
 import type { OrganizationRole } from '../../features/work-orders/model';
-import type { AuthService } from '../contracts/AuthService';
+import type { AuthService, SignUpInput } from '../contracts/AuthService';
 import type {
   BackendMembershipSummary,
   BackendUser,
@@ -60,6 +60,30 @@ export class HttpAuthService implements AuthService {
       this.session = null;
       return null;
     }
+  }
+
+  async signUp(input: SignUpInput): Promise<Session> {
+    const res = await this.client.register({
+      email: input.email.trim(),
+      password: input.password,
+      firstName: input.firstName.trim(),
+      lastName: input.lastName.trim(),
+      organizationName: input.organizationName.trim(),
+    });
+    this.session = mapSession(
+      res.user,
+      [
+        {
+          organizationId: res.organization.id,
+          organizationName: res.organization.name,
+          organizationSlug: res.organization.slug,
+          role: res.role,
+        },
+      ],
+      res.organization.id,
+    );
+    await this.client.setOrganizationId(res.organization.id);
+    return this.session;
   }
 
   async signIn(email: string, password: string): Promise<Session> {
