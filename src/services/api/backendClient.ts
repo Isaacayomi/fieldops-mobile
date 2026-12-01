@@ -103,6 +103,35 @@ export interface BackendSignature {
   signedAt: string;
 }
 
+export interface BackendCustomer {
+  id: string;
+  organizationId: string;
+  name: string;
+  contactName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BackendAuditEvent {
+  id: string;
+  organizationId: string;
+  workOrderId: string;
+  actorId: string;
+  eventType: string;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface BackendBlocker {
+  isBlocked: boolean;
+  category: string;
+  notes: string;
+  blockedAt: string;
+  blockedById: string;
+}
+
 export interface BackendWorkOrder {
   id: string;
   organizationId: string;
@@ -121,6 +150,7 @@ export interface BackendWorkOrder {
   checklistResponses?: BackendChecklistResponse[];
   evidence?: BackendEvidence[];
   signature?: BackendSignature | null;
+  blocker?: BackendBlocker | null;
 }
 
 export class ApiClientError extends Error {
@@ -149,7 +179,7 @@ export interface TokenStorageAdapter {
 
 const memoryFallbackStore = new Map<string, string>();
 
-const defaultTokenStorage: TokenStorageAdapter = {
+export const defaultTokenStorage: TokenStorageAdapter = {
   async getItem(key) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -451,10 +481,30 @@ export class MobileBackendClient {
 
   // --- Directory ---
 
+  public async getCustomer(customerId: string) {
+    return this.request<{ customer: BackendCustomer }>(
+      `/customers/${encodeURIComponent(customerId)}`,
+    );
+  }
+
   public async getSite(siteId: string) {
     return this.request<{ site: BackendSite }>(
       `/sites/${encodeURIComponent(siteId)}`,
     );
+  }
+
+  public async listAssets(siteId?: string, page = 1, limit = 50) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+    if (siteId) {
+      params.set('siteId', siteId);
+    }
+    return this.request<{
+      items: BackendAsset[];
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    }>(`/assets?${params.toString()}`);
   }
 
   public async getAsset(assetId: string) {
@@ -478,6 +528,12 @@ export class MobileBackendClient {
     );
   }
 
+  public async listWorkOrderAuditEvents(workOrderId: string) {
+    return this.request<{ events: BackendAuditEvent[] }>(
+      `/work-orders/${encodeURIComponent(workOrderId)}/audit`,
+    );
+  }
+
   public async transitionWorkOrder(
     workOrderId: string,
     status: BackendWorkOrderStatus,
@@ -490,6 +546,20 @@ export class MobileBackendClient {
         method: 'POST',
         headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
         body: JSON.stringify({ status, notes }),
+      },
+    );
+  }
+
+  public async reportWorkOrderBlocked(
+    workOrderId: string,
+    category: string,
+    notes: string,
+  ) {
+    return this.request<{ workOrder: BackendWorkOrder; blocker: BackendBlocker }>(
+      `/work-orders/${encodeURIComponent(workOrderId)}/block`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ category, notes }),
       },
     );
   }
@@ -513,7 +583,11 @@ export class MobileBackendClient {
 
   public async presignEvidenceUpload(
     workOrderId: string,
-    contentType: 'image/jpeg' | 'image/png' | 'image/webp',
+    contentType:
+      | 'image/jpeg'
+      | 'image/png'
+      | 'image/webp'
+      | 'application/pdf',
     fileSizeBytes: number,
   ) {
     return this.request<{
