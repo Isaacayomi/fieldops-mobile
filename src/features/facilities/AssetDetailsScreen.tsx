@@ -116,7 +116,7 @@ export function AssetDetailsScreen({ id }: { id: string }) {
               <View style={styles.paddedBlock}>
                 <StatePanel
                   title="No service records available"
-                  message="No sample history has been supplied for this asset and technician."
+                  message="No service history has been recorded for this asset yet."
                 />
               </View>
             )}

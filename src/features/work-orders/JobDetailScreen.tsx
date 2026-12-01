@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -9,12 +9,13 @@ import {
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Field } from '@/shared/ui/Field';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
+import { useToast } from '@/shared/ui/ToastProvider';
 import {
   Section,
   Metadata,
@@ -42,6 +43,13 @@ export function JobDetailScreen({ id }: { id: string }) {
   const { data, loading, error, retry } = useJob(id);
   const { draft, scope } = useDraft(id);
   const m = useWorkspace();
+  const toast = useToast();
+
+  useFocusEffect(
+    useCallback(() => {
+      retry();
+    }, [retry]),
+  );
 
   const [note, setNote] = useState(draft.notes);
   const [noteMessage, setNoteMessage] = useState('');
@@ -83,9 +91,13 @@ export function JobDetailScreen({ id }: { id: string }) {
 
   const job = data.workOrder;
   const isBlocked = Boolean(job.blockedState?.isBlocked);
-  const checklistResponses = Object.keys(draft.responses).length;
-  const requiredCount =
-    data.checklist?.items.filter((i) => i.required).length ?? 0;
+  const checklistItems = data.checklist?.items ?? [];
+  const totalChecklistCount = checklistItems.length;
+  const answeredChecklistCount = checklistItems.filter((item) => {
+    const r = draft.responses[item.id];
+    if (!r) return false;
+    return r.type === 'text' ? r.value.trim() !== '' : r.value !== null;
+  }).length;
   const evidenceCount = draft.evidence.length;
   const beforeCount = draft.evidence.filter(
     (e) => e.context === 'Before',
@@ -99,11 +111,14 @@ export function JobDetailScreen({ id }: { id: string }) {
     try {
       await technicianService.updateStatus(scope, id, nextStatus);
       await retry();
+      toast.success(`Work order updated to ${nextStatus}`);
       if (nextStatus === 'En route') {
         open('en-route');
       }
     } catch (err: any) {
-      setActionError(err.message || 'Failed to update work order status.');
+      const msg = err.message || 'Failed to update work order status.';
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setTransitioning(false);
     }
@@ -127,8 +142,11 @@ export function JobDetailScreen({ id }: { id: string }) {
       setShowBlockModal(false);
       setBlockNotes('');
       await retry();
+      toast.success('Operational blocker reported to dispatch');
     } catch (err: any) {
-      setBlockError(err.message || 'Failed to submit blocker report.');
+      const msg = err.message || 'Failed to submit blocker report.';
+      setBlockError(msg);
+      toast.error(msg);
     } finally {
       setSubmittingBlock(false);
     }
@@ -321,7 +339,7 @@ export function JobDetailScreen({ id }: { id: string }) {
           title="Inspection Checklist"
           detail={
             data.checklist
-              ? `${checklistResponses} of ${requiredCount} required items answered`
+              ? `${answeredChecklistCount} of ${totalChecklistCount} items answered`
               : 'No checklist attached'
           }
           onPress={() => open('checklist')}
@@ -431,10 +449,14 @@ export function JobDetailScreen({ id }: { id: string }) {
               setNoteMessage('');
               void localCommands
                 .saveNote(scope, id, note)
-                .then(() =>
-                  setNoteMessage('Note retained on device for this session.'),
-                )
-                .catch((e) => setNoteMessage(String(e)))
+                .then(() => {
+                  setNoteMessage('Note retained on device for this session.');
+                  toast.success('Work note saved');
+                })
+                .catch((e) => {
+                  setNoteMessage(String(e));
+                  toast.error('Failed to save work note');
+                })
                 .finally(() => setSavingNote(false));
             }}
           />

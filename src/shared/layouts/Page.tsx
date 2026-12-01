@@ -44,6 +44,7 @@ export function Page({
       >
         <ScrollView
           style={{ flex: 1 }}
+          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentInsetAdjustmentBehavior="never"

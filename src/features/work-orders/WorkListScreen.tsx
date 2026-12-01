@@ -6,13 +6,13 @@ import {
   StyleSheet,
   Pressable,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ScreenShell } from '@/shared/layouts/ScreenShell';
 import { Text } from '@/shared/ui/Text';
 import { colors, spacing } from '@/shared/theme/tokens';
 import { StatePanel } from '@/shared/ui/Operational';
 import { ConnectionBanner } from '@/shared/hooks/DemoConnection';
-import { technicianService } from '@/services';
+import { isLiveApi, technicianService } from '@/services';
 import { fixtureClock } from '@/services/mock/fixtures';
 import { useResource } from '@/shared/hooks/useResource';
 import { useWorkspace, useSession } from '../auth/SessionProvider';
@@ -52,12 +52,20 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
     }, [m.organizationId, m.technicianId]),
   );
 
+  const clockNow = isLiveApi ? new Date().toISOString() : fixtureClock;
+
+  useFocusEffect(
+    useCallback(() => {
+      retry();
+    }, [retry]),
+  );
+
   const records = (data ?? [])
     .filter(
       (s) =>
         s.workOrder.status !== 'Draft' &&
         (!filter || s.workOrder.status === filter) &&
-        (!today || agendaGroup(s.workOrder, fixtureClock, m.timezone) !== null),
+        (!today || agendaGroup(s.workOrder, clockNow, m.timezone) !== null),
     )
     .sort((a, b) =>
       (a.workOrder.dueAt ?? '9999').localeCompare(b.workOrder.dueAt ?? '9999'),
@@ -126,7 +134,7 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
-                }).format(new Date(fixtureClock))}
+                }).format(new Date(clockNow))}
               </Text>
             )}
 
@@ -211,10 +219,10 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
               (index === 0 ||
                 agendaGroup(
                   records[index - 1]!.workOrder,
-                  fixtureClock,
+                  clockNow,
                   m.timezone,
                 ) !==
-                  agendaGroup(item.workOrder, fixtureClock, m.timezone)) && (
+                  agendaGroup(item.workOrder, clockNow, m.timezone)) && (
                 <View style={styles.groupHeader}>
                   <Text
                     variant="section"
@@ -223,7 +231,7 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                   >
                     {agendaGroup(
                       item.workOrder,
-                      fixtureClock,
+                      clockNow,
                       m.timezone,
                     )?.toUpperCase()}
                   </Text>
@@ -234,12 +242,12 @@ export function WorkListScreen({ today = false }: { today?: boolean }) {
                           (record) =>
                             agendaGroup(
                               record.workOrder,
-                              fixtureClock,
+                              clockNow,
                               m.timezone,
                             ) ===
                             agendaGroup(
                               item.workOrder,
-                              fixtureClock,
+                              clockNow,
                               m.timezone,
                             ),
                         ).length
