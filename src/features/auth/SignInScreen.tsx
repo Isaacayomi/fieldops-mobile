@@ -231,7 +231,7 @@ export function SignInScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.hero}>
-            {!isSignUp && <Brand />}
+            {!isSignUp && <Brand iconSize={36} showWordmark={false} />}
             <Text variant="title" style={styles.heading}>
               {isSignUp ? 'Register' : 'Welcome Back'}
             </Text>

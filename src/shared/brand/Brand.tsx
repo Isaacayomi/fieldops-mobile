@@ -10,8 +10,12 @@ import { colors, spacing } from '@/shared/theme/tokens';
 // Raster derivative of assets/brand/fieldops-mark.svg; regenerate with npm run brand:assets.
 export function Brand({
   logoSource = require('../../../assets/brand/fieldops-mark.png'),
+  iconSize = 56,
+  showWordmark = true,
 }: {
   logoSource?: ImageSourcePropType;
+  iconSize?: number | undefined;
+  showWordmark?: boolean | undefined;
 }) {
   const asset = logoSource ? Image.resolveAssetSource(logoSource) : null;
   return (
@@ -20,13 +24,15 @@ export function Brand({
         <Image
           source={logoSource!}
           resizeMode="contain"
-          style={{ width: 56, aspectRatio: asset.width / asset.height }}
+          style={{ width: iconSize, aspectRatio: asset.width / asset.height }}
           accessible={false}
         />
       )}
-      <Text variant="title" style={styles.wordmark}>
-        FieldOps
-      </Text>
+      {showWordmark && (
+        <Text variant="title" style={styles.wordmark}>
+          FieldOps
+        </Text>
+      )}
     </View>
   );
 }
