@@ -4,6 +4,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Button } from '@/shared/ui/Button';
+import { Icon } from '@/shared/ui/Icon';
 import { Section, StatePanel } from '@/shared/ui/Operational';
 import { useJob, useDraft } from '../work-orders/hooks';
 import { localCommands, technicianService } from '@/services';
@@ -461,65 +462,77 @@ export function EvidenceScreen({ id }: { id: string }) {
       )}
 
       {/* Fullscreen Photo / Document Preview Modal */}
-      <Modal visible={Boolean(preview)} onRequestClose={() => setPreview(null)}>
-        <Page
-          title={preview?.isDoc ? 'Document preview' : 'Photo preview'}
-          back
-        >
-          <View style={styles.modalContent}>
-            {preview?.isDoc ? (
-              <View
-                style={{
-                  padding: spacing.xl,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#fef2f2',
-                  borderRadius: radii.container,
-                  borderWidth: 1,
-                  borderColor: '#fca5a5',
-                  gap: spacing.md,
-                }}
+      <Modal
+        visible={Boolean(preview)}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setPreview(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setPreview(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss preview"
+          />
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text variant="recordTitle" style={styles.modalTitle}>
+                {preview?.isDoc ? 'Document preview' : 'Photo preview'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close preview"
+                onPress={() => setPreview(null)}
+                style={styles.modalCloseBtn}
+                hitSlop={8}
               >
-                <Text
-                  variant="recordTitle"
-                  style={{ color: '#b91c1c', fontSize: 28, fontWeight: '700' }}
-                >
-                  PDF DOCUMENT
-                </Text>
-                <Text
-                  variant="recordTitle"
-                  style={{ color: colors.ink, textAlign: 'center' }}
-                >
-                  {preview.name || preview.uri.split('/').pop()}
-                </Text>
-                {preview.size && (
+                <Icon name="close" color={colors.inkSecondary} size={18} />
+              </Pressable>
+            </View>
+
+            <View style={styles.modalContent}>
+              {preview?.isDoc ? (
+                <View style={styles.docPreviewBox}>
+                  <Text variant="recordTitle" style={styles.docPreviewBadge}>
+                    PDF DOCUMENT
+                  </Text>
+                  <Text
+                    variant="recordTitle"
+                    style={{ color: colors.ink, textAlign: 'center' }}
+                  >
+                    {preview.name || preview.uri.split('/').pop()}
+                  </Text>
+                  {preview.size ? (
+                    <Text
+                      variant="metadata"
+                      style={{ color: colors.inkSecondary }}
+                    >
+                      File Size: {(preview.size / 1024).toFixed(1)} KB
+                    </Text>
+                  ) : null}
                   <Text
                     variant="metadata"
-                    style={{ color: colors.inkSecondary }}
+                    style={{ color: colors.inkSecondary, textAlign: 'center' }}
                   >
-                    File Size: {(preview.size / 1024).toFixed(1)} KB
+                    Verified PDF Document Attachment (MIME: application/pdf)
                   </Text>
-                )}
-                <Text
-                  variant="metadata"
-                  style={{ color: colors.inkSecondary, textAlign: 'center' }}
-                >
-                  Verified PDF Document Attachment (MIME: application/pdf)
-                </Text>
-              </View>
-            ) : (
-              preview?.uri && (
-                <Image
-                  source={{ uri: preview.uri }}
-                  style={styles.fullPreview}
-                  resizeMode="contain"
-                  accessibilityLabel="Evidence photo preview"
-                />
-              )
-            )}
-            <Button label="Close preview" onPress={() => setPreview(null)} />
+                </View>
+              ) : (
+                preview?.uri && (
+                  <Image
+                    source={{ uri: preview.uri }}
+                    style={styles.fullPreview}
+                    resizeMode="contain"
+                    accessibilityLabel="Evidence photo preview"
+                  />
+                )
+              )}
+              <Button label="Close preview" onPress={() => setPreview(null)} />
+            </View>
           </View>
-        </Page>
+        </View>
       </Modal>
     </Page>
   );
@@ -651,15 +664,70 @@ const styles = StyleSheet.create({
     color: colors.inkSecondary,
     fontWeight: '600',
   },
-  modalContent: {
+  modalOverlay: {
     flex: 1,
-    padding: spacing.md,
+    backgroundColor: 'rgba(15, 23, 42, 0.78)',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    maxHeight: '85%',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.28,
+    shadowRadius: 20,
+    elevation: 16,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  modalTitle: {
+    color: colors.ink,
+    fontWeight: '700',
+  },
+  modalCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.surfaceRaised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalContent: {
+    padding: spacing.lg,
     gap: spacing.md,
   },
+  docPreviewBox: {
+    padding: spacing.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fef2f2',
+    borderRadius: radii.container,
+    borderWidth: 1,
+    borderColor: '#fca5a5',
+    gap: spacing.md,
+  },
+  docPreviewBadge: {
+    color: '#b91c1c',
+    fontSize: 22,
+    fontWeight: '700',
+  },
   fullPreview: {
-    flex: 1,
     width: '100%',
-    backgroundColor: '#000',
+    height: 360,
+    backgroundColor: '#0F172A',
     borderRadius: radii.container,
   },
 });

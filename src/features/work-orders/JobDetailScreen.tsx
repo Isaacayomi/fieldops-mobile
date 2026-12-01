@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { View, StyleSheet, Pressable, Modal, ScrollView } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
 import { Page } from '@/shared/layouts/Page';
 import { Text } from '@/shared/ui/Text';
 import { Field } from '@/shared/ui/Field';
 import { Button } from '@/shared/ui/Button';
+import { Icon } from '@/shared/ui/Icon';
 import {
   Section,
   Metadata,
@@ -446,10 +455,23 @@ export function JobDetailScreen({ id }: { id: string }) {
         visible={showBlockModal}
         transparent
         animationType="slide"
+        statusBarTranslucent
         onRequestClose={() => setShowBlockModal(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => {
+              if (!submittingBlock) setShowBlockModal(false);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss blocker modal"
+          />
           <View style={styles.modalCard}>
+            <View style={styles.modalHandle} />
             <View style={styles.modalHeader}>
               <Text variant="recordTitle" style={{ color: colors.ink }}>
                 Report Operational Blocker
@@ -459,15 +481,15 @@ export function JobDetailScreen({ id }: { id: string }) {
                 accessibilityLabel="Close modal"
                 onPress={() => setShowBlockModal(false)}
                 style={styles.modalCloseBtn}
+                hitSlop={8}
               >
-                <Text style={{ fontSize: 18, color: colors.inkSecondary }}>
-                  ✕
-                </Text>
+                <Icon name="close" color={colors.inkSecondary} size={18} />
               </Pressable>
             </View>
 
             <ScrollView
               style={{ maxHeight: 400 }}
+              showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
               <Text variant="metadata" style={styles.modalIntro}>
@@ -537,7 +559,7 @@ export function JobDetailScreen({ id }: { id: string }) {
               />
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </Page>
   );
@@ -705,10 +727,27 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.overlay,
-    borderTopRightRadius: radii.overlay,
-    padding: spacing.lg,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xl,
     gap: spacing.md,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 16,
+  },
+  modalHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.borderStrong,
+    alignSelf: 'center',
+    marginBottom: spacing.xs,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -716,8 +755,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   modalCloseBtn: {
-    width: 44,
-    height: 44,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
