@@ -44,6 +44,33 @@ const MOBILE_TO_STATUS: Record<LifecycleStatus, BackendWorkOrderStatus> = {
   Closed: 'CLOSED',
 };
 
+const DEFAULT_CHECKLIST_ITEMS: ChecklistDefinition['items'] = [
+  {
+    id: 'safety_clearance',
+    label: 'Site safety clearance & lockout/tagout verified',
+    type: 'yesNo',
+    required: true,
+  },
+  {
+    id: 'site_access_verified',
+    label: 'Site access & work area confirmed',
+    type: 'yesNo',
+    required: true,
+  },
+  {
+    id: 'equipment_reading',
+    label: 'Operating reading (pressure / temp / voltage)',
+    type: 'numeric',
+    required: false,
+  },
+  {
+    id: 'inspection_notes',
+    label: 'Inspection findings & corrective action',
+    type: 'text',
+    required: true,
+  },
+];
+
 const mapWorkOrderSnapshot = (
   wo: BackendWorkOrder,
   fallbackTechnicianId: string,
@@ -51,6 +78,16 @@ const mapWorkOrderSnapshot = (
   const activeAssignment = wo.assignments?.find(
     (a) => a.status === 'PENDING' || a.status === 'ACCEPTED',
   );
+  const blockedState =
+    wo.blocker && wo.blocker.isBlocked
+      ? {
+          isBlocked: true,
+          category: (wo.blocker.category as BlockedCategory) || 'Other',
+          notes: wo.blocker.notes,
+          blockedAt: wo.blocker.blockedAt,
+        }
+      : undefined;
+
   return {
     workOrder: {
       id: wo.id,
@@ -62,9 +99,10 @@ const mapWorkOrderSnapshot = (
       assetId: wo.assetId,
       assignedTechnicianId:
         activeAssignment?.technicianId ?? fallbackTechnicianId,
-      checklistDefinitionId: null,
+      checklistDefinitionId: wo.id,
       status: STATUS_TO_MOBILE[wo.status],
       dueAt: wo.dueDate,
+      ...(blockedState ? { blockedState } : {}),
       createdAt: wo.createdAt,
       updatedAt: wo.updatedAt,
     },
@@ -176,8 +214,52 @@ export class LiveTechnicianService implements TechnicianService {
     }
   }
 
-  async getChecklist(): Promise<ChecklistDefinition | null> {
-    return null;
+  async getChecklist(
+    scope: RequestScope,
+    id: string | null,
+  ): Promise<ChecklistDefinition | null> {
+    if (!id) return null;
+    await this.scopeClient(scope);
+    try {
+      const { workOrder } = await this.client.getWorkOrder(id);
+      const baseKeys = new Set(DEFAULT_CHECKLIST_ITEMS.map((item) => item.id));
+      const extraItems: ChecklistDefinition['items'] = (
+        workOrder.checklistResponses ?? []
+      )
+        .filter((res) => !baseKeys.has(res.itemKey))
+        .map((res) => ({
+          id: res.itemKey,
+          label: res.itemPrompt,
+          type:
+            res.responseType === 'YES_NO'
+              ? 'yesNo'
+              : res.responseType === 'NUMBER'
+                ? 'numeric'
+                : 'text',
+          required: false,
+        }));
+
+      return {
+        id: workOrder.id,
+        organizationId: workOrder.organizationId,
+        version: 1,
+        title: `${workOrder.referenceNumber} Inspection Checklist`,
+        items: [...DEFAULT_CHECKLIST_ITEMS, ...extraItems],
+        createdAt: workOrder.createdAt,
+        updatedAt: workOrder.updatedAt,
+      };
+    } catch {
+      const now = new Date().toISOString();
+      return {
+        id,
+        organizationId: scope.organizationId,
+        version: 1,
+        title: 'Field Inspection Checklist',
+        items: DEFAULT_CHECKLIST_ITEMS,
+        createdAt: now,
+        updatedAt: now,
+      };
+    }
   }
 
   async updateStatus(
@@ -204,14 +286,19 @@ export class LiveTechnicianService implements TechnicianService {
   async reportBlocked(
     scope: RequestScope,
     id: string,
-    _category: BlockedCategory,
-    _notes: string,
+    category: BlockedCategory,
+    notes: string,
   ): Promise<WorkOrderSnapshot> {
-    const current = await this.getWorkOrder(scope, id);
-    if (!current) {
-      throw new Error('Work order not found');
-    }
-    return current;
+    await this.scopeClient(scope);
+    const { workOrder, blocker } = await this.client.reportWorkOrderBlocked(
+      id,
+      category,
+      notes,
+    );
+    return mapWorkOrderSnapshot(
+      { ...workOrder, blocker },
+      scope.technicianId,
+    );
   }
 
   async submitChecklist(
@@ -254,7 +341,9 @@ export class LiveTechnicianService implements TechnicianService {
   ): Promise<void> {
     await this.scopeClient(scope);
     const contentType =
-      options?.mimeType === 'image/png' || options?.mimeType === 'image/webp'
+      options?.mimeType === 'image/png' ||
+      options?.mimeType === 'image/webp' ||
+      options?.mimeType === 'application/pdf'
         ? options.mimeType
         : 'image/jpeg';
     const fileSizeBytes = options?.fileSizeBytes ?? 1024;
