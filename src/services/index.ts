@@ -3,6 +3,7 @@ import type { AuthService } from './contracts/AuthService';
 import { MockTechnicianService } from './mock/MockTechnicianService';
 import { HttpTechnicianService } from './http/HttpTechnicianService';
 import { LiveTechnicianService } from './http/LiveTechnicianService';
+import { LiveMobileSupportService } from './http/LiveMobileSupportService';
 import { HttpAuthService } from './http/HttpAuthService';
 import { MockAuthService } from './mock/MockAuthService';
 import { MockLocalCommands } from './mock/MockLocalCommands';
@@ -12,7 +13,8 @@ import { MobileBackendClient } from './api/backendClient';
 
 const mockTechnicianService = new MockTechnicianService();
 const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-const useLiveApi = Boolean(apiUrl && apiUrl.length > 0);
+export const isLiveApi = Boolean(apiUrl && apiUrl.length > 0);
+const useLiveApi = isLiveApi;
 
 export const backendClient = new MobileBackendClient(
   apiUrl ? { baseUrl: apiUrl } : {},
@@ -29,5 +31,6 @@ export const authService: AuthService = useLiveApi
 
 export const localCommands = new MockLocalCommands(technicianService);
 
-export const mobileSupportService: MobileSupportService =
-  new MockMobileSupportService(technicianService);
+export const mobileSupportService: MobileSupportService = useLiveApi
+  ? new LiveMobileSupportService(backendClient, technicianService)
+  : new MockMobileSupportService(technicianService);
