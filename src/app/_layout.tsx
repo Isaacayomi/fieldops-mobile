@@ -16,6 +16,7 @@ import { SessionProvider, useSession } from '@/features/auth/SessionProvider';
 import { activeMembership } from '@/features/auth/model';
 import { SessionLoadingScreen } from '@/features/auth/SessionLoadingScreen';
 import { DemoConnectionProvider } from '@/shared/hooks/DemoConnection';
+import { ToastProvider } from '@/shared/ui/ToastProvider';
 function SessionRoutes() {
   const { session, ready, error, retry } = useSession();
   const { backgroundColor } = useScreenAppearance();
@@ -52,11 +53,13 @@ function AppRoot() {
     >
       <FontReadyContext.Provider value={loaded}>
         <SystemStatusBar backgroundColor={backgroundColor} />
-        <SessionProvider>
-          <DemoConnectionProvider>
-            <SessionRoutes />
-          </DemoConnectionProvider>
-        </SessionProvider>
+        <ToastProvider>
+          <SessionProvider>
+            <DemoConnectionProvider>
+              <SessionRoutes />
+            </DemoConnectionProvider>
+          </SessionProvider>
+        </ToastProvider>
       </FontReadyContext.Provider>
     </SafeAreaProvider>
   );
