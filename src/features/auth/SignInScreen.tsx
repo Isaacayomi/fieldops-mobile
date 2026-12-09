@@ -223,11 +223,14 @@ export function SignInScreen() {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.hero}>
@@ -236,9 +239,7 @@ export function SignInScreen() {
               {isSignUp ? 'Register' : 'Welcome Back'}
             </Text>
             <Text variant="metadata" style={styles.subtitle}>
-              {isSignUp
-                ? 'Create your new account'
-                : 'Sign in to your account'}
+              {isSignUp ? 'Create your new account' : 'Sign in to your account'}
             </Text>
           </View>
 
@@ -342,9 +343,7 @@ export function SignInScreen() {
                       rememberMe && styles.checkboxChecked,
                     ]}
                   >
-                    {rememberMe && (
-                      <Text style={styles.checkmark}>✓</Text>
-                    )}
+                    {rememberMe && <Text style={styles.checkmark}>✓</Text>}
                   </View>
                   <Text variant="metadata" style={styles.rememberText}>
                     Remember me

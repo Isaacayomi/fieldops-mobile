@@ -20,10 +20,13 @@ const mapSession = (
     role: m.role.toLowerCase() as OrganizationRole,
   }));
 
-  const activeOrganizationId =
-    memberships.find((m) => m.organizationId === preferredOrgId)
-      ?.organizationId ??
-    (memberships.length === 1 ? memberships[0]!.organizationId : null);
+  const preferred =
+    memberships.find((m) => m.organizationId === preferredOrgId) ??
+    (memberships.length === 1
+      ? memberships[0]
+      : memberships.find((m) => m.role === 'technician') ??
+        memberships[0]);
+  const activeOrganizationId = preferred?.organizationId ?? null;
 
   return {
     user: {
@@ -88,11 +91,13 @@ export class HttpAuthService implements AuthService {
 
   async signIn(email: string, password: string): Promise<Session> {
     const res = await this.client.login(email.trim(), password);
-    this.session = mapSession(
-      res.user,
-      res.memberships,
-      res.memberships[0]?.organizationId ?? null,
-    );
+    const preferredOrg =
+      res.memberships.find((m) => m.role.toLowerCase() === 'technician')
+        ?.organizationId ??
+      (res.memberships.length === 1
+        ? res.memberships[0]?.organizationId
+        : null);
+    this.session = mapSession(res.user, res.memberships, preferredOrg ?? null);
     if (this.session.activeOrganizationId) {
       await this.client.setOrganizationId(this.session.activeOrganizationId);
     }

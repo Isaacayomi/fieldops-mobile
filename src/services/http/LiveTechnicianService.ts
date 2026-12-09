@@ -97,8 +97,7 @@ const mapWorkOrderSnapshot = (
       instructions: wo.instructions ?? '',
       siteId: wo.siteId,
       assetId: wo.assetId,
-      assignedTechnicianId:
-        activeAssignment?.technicianId ?? fallbackTechnicianId,
+      assignedTechnicianId: activeAssignment?.technicianId ?? '', 
       checklistDefinitionId: wo.id,
       status: STATUS_TO_MOBILE[wo.status],
       dueAt: wo.dueDate,
@@ -129,11 +128,15 @@ export class LiveTechnicianService implements TechnicianService {
       20,
     );
 
-    const visible = items.filter((wo) => wo.status !== 'DRAFT');
+    const visible = items.filter((wo) => {
+      if (wo.status === 'DRAFT') return false;
+      const activeAssignment = wo.assignments?.find(
+        (a) => a.status === 'PENDING' || a.status === 'ACCEPTED',
+      );
+      return activeAssignment?.technicianId === scope.technicianId;
+    });
     return {
-      items: visible.map((wo) =>
-        mapWorkOrderSnapshot(wo, scope.technicianId),
-      ),
+      items: visible.map((wo) => mapWorkOrderSnapshot(wo, scope.technicianId)),
       nextCursor:
         pagination.page < pagination.totalPages
           ? String(pagination.page + 1)
@@ -295,10 +298,7 @@ export class LiveTechnicianService implements TechnicianService {
       category,
       notes,
     );
-    return mapWorkOrderSnapshot(
-      { ...workOrder, blocker },
-      scope.technicianId,
-    );
+    return mapWorkOrderSnapshot({ ...workOrder, blocker }, scope.technicianId);
   }
 
   async submitChecklist(
