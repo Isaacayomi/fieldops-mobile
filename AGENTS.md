@@ -6,7 +6,7 @@ Read `docs/FieldOps_PRD.md`, `docs/DESIGN_SYSTEM.md`, and `docs/SCREEN_SPECIFICA
 
 The user has authorized implementation of the six technician screens plus Sign In and Organization Selection using `docs/references/FieldOps Technician Workflow UI Board.png`. Written specifications take precedence for permissions, functionality and accessibility. No web console, public registration, password reset or additional authentication method is authorized.
 
-The entry route redirects based on mock session state. Root protected routes separate Sign In, authenticated organization selection, and the active-workspace stack. Today / Work Orders / Notifications / Profile are tabs; execution screens sit above the tabs. Notifications now lists scoped mock alerts with session-only read state. Profile shows technician/workspace details and links to Settings and Offline / sync status. Settings owns confirmed sign-out and membership switching; Offline / sync status owns availability preview controls.
+The entry route restores a live API session when `EXPO_PUBLIC_API_URL` is set; otherwise it uses mock session state. Root protected routes separate Sign In, authenticated organization selection, and the active-workspace stack. Today / Work Orders / Notifications / Profile are tabs; execution screens sit above the tabs. In live mode, notification items derive from the technician's assigned API work orders; read state remains local. Profile shows technician/workspace details and links to Settings and Offline / sync status. Settings owns confirmed sign-out and membership switching; Offline / sync status is a preview surface, not a durable sync client.
 
 ## Runtime and commands
 
@@ -22,8 +22,9 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`.
 - `src/shared/ui`: composable Text, Button, Field and Divider primitives. No network calls or product policy.
 - `src/shared/layouts`: safe-area shell. Add keyboard/scroll/footer behavior with actual screen requirements.
 - `src/services/contracts`: typed use-case interfaces, independent of React and transport.
-- `src/services/mock`: centralized fictional fixtures and read-only mock adapter.
-- `src/services/index.ts`: composition boundary for replacing mocks with an HTTP service.
+- `src/services/mock`: centralized fictional fixtures and mock adapters.
+- `src/services/http` and `src/services/api`: live HTTP services/client for `fieldops-api`.
+- `src/services/index.ts`: selects live API services when `EXPO_PUBLIC_API_URL` is set; otherwise selects fixture services.
 - `tests`: fixture integrity, scope/pagination and configurable checklist validation checks.
 
 Do not put fixture data, transport calls, or sync loops in route files or presentation components. Avoid generic repositories, universal form generators, unnecessary wrapper layers, and empty feature directories.
@@ -36,15 +37,15 @@ Canonical lifecycle: Draft → Assigned → Accepted → En route → On site �
 
 Checklist definitions are discriminated unions with `yesNo`, `text`, and `numeric` types. Definitions include configurable required flags and optional text/numeric constraints; components must not hardcode these rules. Yes/No `false` and numeric `0` are valid responses, not missing values. Numeric input parsing belongs at the input boundary; do not coerce blank text to zero. Match responses to item IDs/types and preserve definition version in future persistence contracts.
 
-## Mock data and future integration
+## Live API and fixture modes
 
 Fixtures are fictional, linked by IDs, tenant-scoped, and pinned to 11 October 2026 in Africa/Lagos. This is a reproducible sample clock, not the device clock or an approved date-grouping rule. Sample required checklist flags demonstrate configuration only. Priority, evidence requirements, and signature policies are omitted pending decisions.
 
-Read services remain read-only/in-memory and return detached values. `AuthService` and `MockAuthService` model a session separately from the future backend. Demo credentials and memberships are centralized in `authFixtures.ts`; passwords are fictional public demo values, never real credentials. Session restoration works within the running JS process; app restart requires sign-in. Active workspace is validated against memberships, and changing it remounts the workspace navigator.
+Configure `EXPO_PUBLIC_API_URL` to select the live backend client. `services/index.ts` then composes `HttpAuthService`, `LiveTechnicianService`, and `LiveMobileSupportService` over `MobileBackendClient`. Authentication and supported assigned-work reads, site/asset context, lifecycle transitions, checklist submission, evidence upload/metadata, and signature submission call the API. Requests carry the authenticated session and organization scope; backend authorization is authoritative. If the variable is absent, the app selects mock authentication and fixture-backed services. Demo credentials and memberships in `authFixtures.ts` are fictional and must not be used against the live API.
 
-`LocalCommandService`/`MockLocalCommands` retain checklist responses, notes, temporary camera-file references and signature paths in memory, keyed by organization, technician and work order. They reject unassigned-job writes, never modify source fixtures or lifecycle status, and clear on sign-out. Generation checks prevent pending commands from restoring cleared data. These are session drafts, not durable device saves, uploads or sync operations. There is no API endpoint configured. Future HTTP adapters must implement approved OpenAPI/shared DTO contracts with runtime boundary validation and backend-enforced tenant/RBAC checks.
+`MockLocalCommands` retains in-progress checklist responses, notes, temporary camera-file references and signature paths as local drafts. A user-submitted checklist/evidence/signature is sent through the live service when the relevant action is supported; editing/staging is not itself an upload or sync. Draft editing is not a durable offline queue and drafts clear on sign-out. Runtime URL validation and backend tenant/RBAC checks remain required at the transport and API boundaries.
 
-Current reads use a small cancellable `useResource` hook; session uses React context and draft changes use an external-store subscription. Introduce TanStack Query with HTTP-backed remote screen queries; introduce Zustand only for actual shared UI needs. Neither is installed speculatively. Durable drafts/outbox and file storage are future work; query caching alone is not offline persistence. Every queued mutation will need an operation ID and original tenant/user context. Advanced replay/conflicts are incremental, but offline completion remains an MVP requirement.
+Reads use a small cancellable `useResource` hook; session uses React context and draft changes use an external-store subscription. Durable drafts/outbox, background retry and conflict resolution are future work; query caching alone is not offline persistence. Do not describe the sync preview as synchronization. Any future queued mutation needs an operation ID and original tenant/user context.
 
 ## Visual implementation rules
 
@@ -60,7 +61,7 @@ The initial dependency audit reports 28 advisories (18 high, 10 moderate) across
 
 ## Screen phase behavior and review limits
 
-Today uses the fixed fixture clock and organization timezone, grouping overdue dates, today's due dates and undated jobs. This is a mock presentation proposal, not finalized business date/SLA policy. Work Orders filters by statuses actually present in returned records. The small mock list reads its service pages before local filtering; production integration must move pagination/filtering to query/API contracts.
+Today uses the fixed fixture clock for fixture data and the organization timezone, grouping overdue dates, today's due dates and undated jobs. This is a mock presentation proposal, not finalized business date/SLA policy. Work Orders filters by statuses present in returned records. In live mode, list scope and supported filtering come from API queries; do not apply fixture pagination assumptions to live results.
 
 Use `Page`, `Section`, `ActionRow`, `Metadata`, `StatePanel`, `Notice`, `JobRow`, `StatusLabel`, and outline SVG tab icons across screens. Existing typography and controls are reused. `Page` handles safe areas, scrolling, keyboard adjustment and footer actions. Unsaved notes, checklist edits, photo reviews and signature drawings have navigation discard guards.
 
@@ -88,11 +89,11 @@ The appearance provider also applies the focused background to the native window
 
 Notifications, expanded Profile, Settings, Site Details, Asset Details and Offline / sync status are authorized and implemented. Add settings/sync/site/asset routes only inside the protected workspace stack; keep tabs unchanged. Job details link to sites/assets; sites link to equipment; notifications and related records open the existing job route. Connection preview banners link to sync status without linking that screen to itself.
 
-`MobileSupportService` is the typed composition boundary for supporting reads and session-only notification/preference/demo-queue commands. `mobileFixtures.ts` centralizes alerts, site contacts/notes, equipment identification, past service summaries and simulated operations. Associated work orders are filtered to the active technician across all mock pages. Tenant filtering is fixture behavior, not a production permission policy; asset/site records retain the existing tenant-scoped read behavior. History is explicitly limited sample history, not a complete audit log.
+`MobileSupportService` composes supporting reads and local notification/preference/demo-queue commands. In live mode, site/asset and associated work-order context comes from `fieldops-api`; notifications are derived from assigned work orders. Notification read state/preferences and the demo queue remain local. Fixture mode uses `mobileFixtures.ts` for fictional contacts, history and alerts. Fixture tenant filtering is not a production permission policy; the API enforces live authorization. History is limited sample history, not a complete audit log.
 
 Default notification view (All/Unread) is a per-workspace session preference. Mark read/unread is explicit; opening a related job does not silently change it. Push permissions/delivery and backend preferences are deferred. Sign-out clears these states, and generation checks invalidate pending notification/demo-queue writes.
 
-`LocalCommandService.listDrafts` exposes detached scoped in-memory drafts, allowing the sync screen to show them even when new mock reads are unavailable. The separate demo queue contains no actual captured files/drafts; simulate sending/retry removes a sample record only. Reset restores samples. Neither action uploads, persists or changes lifecycle. Never call a demo retry a successful real sync. Device connectivity detection and durable synchronization remain future work.
+`LocalCommandService.listDrafts` exposes scoped local drafts. The separate demo queue contains no actual captured files/drafts; simulated send/retry only changes sample display state. Reset restores samples. Neither action uploads or performs lifecycle changes. Never call a demo retry a successful real sync. Device connectivity detection and durable synchronization remain future work.
 
 New screens reuse Page/ScreenShell and existing token geometry. Notifications uses a bounded FlatList; smaller detail/demo lists scroll through Page. Use selected accessibility state on selectable Buttons. Validate supporting surfaces on physical devices, with enlarged text, screen readers and offline/error previews before claiming UI QA.
 
